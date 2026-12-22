@@ -336,7 +336,7 @@ article.bump .bignum b{animation:numFlash .55s ease}
 <div id="toasts" aria-live="polite" aria-relevant="additions"></div>
 <form id="add">
 <label>Jogador<span class="combo"><input id="p" role="combobox" autocomplete="off" aria-expanded="false" aria-controls="dd" placeholder="Digite jogador ou time"><span id="dd" role="listbox" hidden></span></span></label>
-<label>Estatística<select id="s"><option>Pontos</option><option>Rebotes</option><option>Assistências</option><option>Pontos + rebotes</option><option>Pontos + assistências</option><option>Rebotes + assistências</option><option>Pontos + rebotes + assistências</option><option>Cestas de 3</option><option>Roubos de bola</option><option>Tocos</option><option>Roubos + tocos</option><option>Erros (turnovers)</option><option>Minutos</option><option>Duplo-duplo (double-double)</option><option>Triplo-duplo (triple-double)</option></select></label>
+<label>Estatística<select id="s"><option>Pontos</option><option>Rebotes</option><option>Assistências</option><option>Pontos + rebotes</option><option>Pontos + assistências</option><option>Rebotes + assistências</option><option>Pontos + rebotes + assistências</option><option>Cestas de 3</option><option>Roubos de bola</option><option>Tocos</option><option>Roubos + tocos</option><option>Erros (turnovers)</option><option>Minutos</option><option>Duplo-duplo (double-double)</option><option>Triplo-duplo (triple-double)</option><option>Tentativas de lance livre</option><option>Lance livres convertidos</option><option>Tentativas de bolas de 3</option><option>Tentativas de bolas de 2</option><option>Bolas de 2</option></select></label>
 <label>Tipo<select id="d"><option value="over">Mais (over)</option><option value="under">Menos (under)</option></select></label>
 <label>Meta por jogo<input id="g" type="number" min="0.5" step="0.5" required placeholder="Ex.: 25"></label>
 <button class="main">Acompanhar selecionados</button>
@@ -976,7 +976,7 @@ function render(){
 
 const ESPN_SCOREBOARD='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
 const NBA_LIVE='https://cdn.nba.com/static/json/liveData/';
-const COLS={'Pontos':['PTS'],'Rebotes':['REB'],'Assistências':['AST'],'Pontos + rebotes':['PTS','REB'],'Pontos + assistências':['PTS','AST'],'Rebotes + assistências':['REB','AST'],'Pontos + rebotes + assistências':['PTS','REB','AST'],'Cestas de 3':['3PT'],'Roubos de bola':['STL'],'Tocos':['BLK'],'Roubos + tocos':['STL','BLK'],'Erros (turnovers)':['TO'],'Minutos':['MIN']};
+const COLS={'Pontos':['PTS'],'Rebotes':['REB'],'Assistências':['AST'],'Pontos + rebotes':['PTS','REB'],'Pontos + assistências':['PTS','AST'],'Rebotes + assistências':['REB','AST'],'Pontos + rebotes + assistências':['PTS','REB','AST'],'Cestas de 3':['3PT'],'Roubos de bola':['STL'],'Tocos':['BLK'],'Roubos + tocos':['STL','BLK'],'Erros (turnovers)':['TO'],'Minutos':['MIN'],'Tentativas de lance livre':['FTA'],'Lance livres convertidos':['FTM'],'Tentativas de bolas de 3':['3PA'],'Tentativas de bolas de 2':['2PA'],'Bolas de 2':['2PM']};
 const norm=x=>String(x||'').replace(/\s*\([A-Z]+\)\s*$/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').trim();
 let now={},busy=false;const sumCache={};const prevLive={};
 
@@ -1004,6 +1004,11 @@ function mapNbaPlayerRow(p){
     REB:st.reboundsTotal??null,
     AST:st.assists??null,
     '3PT':st.threePointersMade??null,
+    FTM:st.freeThrowsMade??null,
+    FTA:st.freeThrowsAttempted??null,
+    '3PA':st.threePointersAttempted??null,
+    '2PM':st.twoPointersMade??(st.fieldGoalsMade!=null&&st.threePointersMade!=null?st.fieldGoalsMade-st.threePointersMade:null),
+    '2PA':st.twoPointersAttempted??(st.fieldGoalsAttempted!=null&&st.threePointersAttempted!=null?st.fieldGoalsAttempted-st.threePointersAttempted:null),
     STL:st.steals??null,
     BLK:st.blocks??null,
     TO:st.turnovers??null,
@@ -1635,6 +1640,12 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
         for(const p of st.athletes||[]){
           const nm=p.athlete?.displayName;if(!nm||!(p.stats||[]).length)continue;
           const row={};labels.forEach((l,i)=>row[l]=p.stats[i]);
+          const madeAtt=x=>{const m=String(x??'').match(/^\s*(\d+)\s*-\s*(\d+)/);return m?[+m[1],+m[2]]:null};
+          const ft=madeAtt(row.FT);if(ft){row.FTM=ft[0];row.FTA=ft[1]}
+          const tp=madeAtt(row['3PT']);if(tp)row['3PA']=tp[1];
+          const fg=madeAtt(row.FG),two=madeAtt(row['2PT']);
+          if(two){row['2PM']=two[0];row['2PA']=two[1]}
+          else if(fg&&tp){row['2PM']=fg[0]-tp[0];row['2PA']=fg[1]-tp[1]}
           map[norm(nm)]={side,row,played:parseFloat(row.MIN)!==0};
         }
       }
