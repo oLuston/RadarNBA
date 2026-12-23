@@ -395,7 +395,16 @@ article.bump .bignum b{animation:numFlash .55s ease}
   #list.g4,#list.g5{--w:calc(50vw + 574px - 28px);margin-left:0}
 }
 </style>
+<style>
+/* Só no celular: a pesquisa fica recolhida em um botão */
+#stog{display:none}
+@media (max-width:700px){
+  #stog,#notifbtn{display:inline-block;font-size:.82rem;padding-left:9px;padding-right:9px}
+  #busca:not(.aberta){display:none}
+}
+</style>
 <section id="busca" aria-labelledby="buscat">
+<button type="button" id="stog" aria-expanded="false" aria-label="Pesquisar jogador">Buscar ▾</button>
 <h2 id="buscat">Pesquisar jogador</h2>
 <form id="sf">
 <label>Jogador<span class="combo"><input id="sp" role="combobox" autocomplete="off" aria-expanded="false" aria-controls="sdd" required placeholder="Digite jogador ou time"><span id="sdd" role="listbox" hidden></span></span></label>
@@ -2225,6 +2234,17 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
 /* Pesquisa de jogador: gráfico dos últimos jogos */
 (function(){
   let seq=0;
+  /* No celular o botão vai para o lado de Notificações e a pesquisa abre logo abaixo dessa barra */
+  const mob=window.matchMedia('(max-width:700px)'),sec=$('busca'),home=document.createComment('busca');
+  sec.before(home);
+  function place(){
+    const n=$('notifbtn'),t=$('stog');
+    if(mob.matches){n.after(t);n.parentElement.after(sec)}
+    else{sec.prepend(t);home.after(sec)}
+  }
+  mob.addEventListener('change',place);
+  const tg=$('stog');place();
+  tg.onclick=()=>{const on=$('busca').classList.toggle('aberta');tg.setAttribute('aria-expanded',on);tg.textContent='Buscar '+(on?'▴':'▾')};
   $('ss').innerHTML=$('s').innerHTML;
   /* Lista com fotos, no mesmo padrão do campo "Jogador" */
   const inp=$('sp'),box=$('sdd');let at=-1;
