@@ -208,6 +208,10 @@ article.bump .bignum b{animation:numFlash .55s ease}
 .livestatus{margin-top:-6px;font-size:.9rem}.livestatus:empty{display:none}
 .contrib{display:block;margin:14px auto;padding:12px 28px;background:#1a7f4b;border:2px solid #1a7f4b;color:#fff;border-radius:999px;font:700 1.2rem "Barlow Condensed",Impact,sans-serif;letter-spacing:.08em;box-shadow:0 4px 14px rgba(26,127,75,.35)}
 .contrib:hover{filter:brightness(1.12)}
+#welcomedlg{border:2px solid #1a7f4b;border-radius:14px;background:var(--card);color:var(--ink);padding:24px;width:calc(100% - 32px);max-width:420px}
+#welcomedlg::backdrop{background:rgba(0,0,0,.6)}
+#welcomedlg h2{margin:0 0 14px;line-height:1.2}#welcomedlg p{margin:0 0 12px;line-height:1.5}
+#welcomedlg a{color:inherit;font-weight:700;overflow-wrap:anywhere}
 #pixdlg{border:2px solid #1a7f4b;border-radius:14px;background:var(--card);color:var(--ink);padding:22px;width:calc(100% - 32px);max-width:340px;text-align:center}
 #pixdlg::backdrop{background:rgba(0,0,0,.6)}
 #pixdlg h2{margin:0 0 6px}#pixdlg p{margin:6px 0 12px;color:var(--mute)}
@@ -368,16 +372,29 @@ article.bump .bignum b{animation:numFlash .55s ease}
 <div class="wrap"><table><thead><tr><th>Visitante</th><th>Placar</th><th>Mandante</th><th>Situação</th><th>Jogo</th></tr></thead><tbody id="games"><tr><td colspan="5">Carregando jogos…</td></tr></tbody></table></div>
 <p id="status" role="status">Buscando jogos…</p>
 <p id="livestatus" class="livestatus" role="status"></p>
+<details id="all" open><summary>Lista de jogadores da NBA</summary><span id="n"></span> <input id="q" placeholder="Filtrar por jogador ou time" aria-label="Filtrar por jogador ou time"><ul id="roster"></ul></details>
 <h2>Classificação NBA</h2>
 <p class="hint">Atualiza automaticamente (fonte ESPN). Melhor campanha no topo.</p>
 <div class="standings-wrap" id="standings"><p>Carregando classificação…</p></div>
-<details id="all" open><summary>Lista de jogadores da NBA</summary><span id="n"></span> <input id="q" placeholder="Filtrar por jogador ou time" aria-label="Filtrar por jogador ou time"><ul id="roster"></ul></details>
 <footer class="siteft">
 <p>Criado por <a href="https://x.com/JohnnyLouiz" target="_blank" rel="noopener noreferrer">Luston</a> com assistência de <img class="credit-img" src="https://cdn.jsdelivr.net/gh/selfhst/icons/png/claude-light.png" alt="assistência" title="Assistência"></p>
 <p>Não Afiliado com NBA®</p>
 <p>Fotos e logo retiradas de <a href="https://www.espn.com/nba/photos/" target="_blank" rel="noopener noreferrer" title="NBA Photos and Photo Galleries - ESPN">ESPN</a> e <a href="https://www.nba.com/players" target="_blank" rel="noopener noreferrer" title="NBA Players &amp; Team Rosters | NBA.com">NBA</a></p>
 <button type="button" class="contrib" onclick="document.getElementById('pixdlg').showModal()">CONTRIBUA COM O PROJETO</button>
 </footer>
+<dialog id="welcomedlg" aria-labelledby="welcometitle">
+<h2 id="welcometitle">Stats da NBA, de graça, rápido, fácil, sem login, sem complicações.</h2>
+<p>Este site é um projeto feito por uma pessoa da comunidade para a comunidade, o site é 100% gratuito, e se manterá assim para sempre.</p>
+<p>Caso queira contribuir, no fim do site há um QrCode, a doação é 100% opcional.</p>
+<p>Caso tenha sugestões mande uma mensagem no meu Twitter/X <a href="https://x.com/JohnnyLouiz" target="_blank" rel="noopener noreferrer">X.com/JohnnyLouiz</a>.</p>
+<button type="button" class="contrib" autofocus onclick="this.closest('dialog').close()">Entrar no site</button>
+</dialog>
+<script>
+(()=>{const d=document.getElementById('welcomedlg'),k='radar-nba-welcome';
+  try{if(localStorage.getItem(k))return}catch(e){}
+  d.addEventListener('close',()=>{try{localStorage.setItem(k,'1')}catch(e){}});
+  d.showModal()})();
+</script>
 <dialog id="pixdlg" aria-label="Contribua com o projeto">
 <h2>Contribua com o projeto</h2>
 <p>Escaneie o QR Code para fazer o Pix</p>
@@ -1951,7 +1968,7 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
       const rosterBox=el('div');rosterBox.append(el('div','mh3','Jogadores ('+team.players.length+')'));
       const g=el('div','rosterg');
       for(const n of team.players.slice().sort((a,b)=>a.localeCompare(b,'pt'))){
-        const b=el('button');b.type='button';b.append(makeAvatar(n,'sm'),document.createTextNode(n));b.onclick=()=>open(playerView(n,ab));g.append(b);
+        const b=el('button');b.type='button';b.append(makeAvatar(n,'sm'),document.createTextNode(n),injSlot(n));b.onclick=()=>open(playerView(n,ab));g.append(b);
       }
       rosterBox.append(g);body.append(rosterBox);
 
