@@ -349,6 +349,7 @@ article.bump .bignum b{animation:numFlash .55s ease}
         <button type="button" class="theme-opt" data-t="light"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Claro</button>
         <button type="button" class="theme-opt" data-t="dark"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Escuro</button>
         <button type="button" class="theme-opt" data-t="black"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Preto</button>
+        <button type="button" class="theme-opt" data-t="team" hidden></button>
       </div>
     </details>
     <details class="drawer" id="soundDrawer">
@@ -450,6 +451,63 @@ article.bump .bignum b{animation:numFlash .55s ease}
 #lesoes li{display:flex;align-items:center;gap:8px;padding:3px 0}
 #lesoes li small{display:block;opacity:.7}
 </style>
+<style>
+.theme-opt[hidden]{display:none}
+:root[data-destaque-claro] :is(button.main,#vb button.on,#ob button.on,.goalbadge,.goalbadge *){color:#111}
+</style>
+<style>
+/* Celular: 2x2 e 3x3 com cards compactos, sem sobreposição */
+@media (max-width:600px){
+  #list:not(.g2,.g3) article{min-width:0;overflow-wrap:anywhere}
+  #list:not(.g2,.g3) :is(header,.card-id){flex-wrap:wrap;min-width:0}
+  #list:not(.g2,.g3) .card-id>div{flex:1 1 0;min-width:0}
+  #list:not(.g2,.g3){grid-template-columns:minmax(0,1fr)}
+  #list.g2{--cols:2}#list.g3{--cols:3}
+  #list:is(.g2,.g3){gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+  #list:is(.g2,.g3) article{padding:6px 5px;min-width:0;overflow-wrap:anywhere}
+  #list:is(.g2,.g3) article *{min-width:0;max-width:100%}
+  #list:is(.g2,.g3) :is(header,.card-id,.cardacts){flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap;flex:none}
+  #list:is(.g2,.g3) .card-id{align-items:center;text-align:center}
+  #list:is(.g2,.g3) .card-id>:first-child{width:40px;height:40px;flex:none;font-size:.85rem}
+  #list:is(.g2,.g3) h2{font-size:.9rem;margin:0;line-height:1.15}
+  #list:is(.g2,.g3) header p{font-size:.72rem}
+  #list:is(.g2,.g3) .cardacts button{font-size:.66rem;padding:4px 2px;white-space:normal}
+  #list:is(.g2,.g3) .goalbadge{padding:2px 4px;text-align:center}
+  #list:is(.g2,.g3) .goalbadge b{font-size:1rem}
+  #list:is(.g2,.g3) .live{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5px 3px;margin:6px 0;gap:4px}
+  #list:is(.g2,.g3) .liveinfo{font-size:.68rem;flex:none}
+  #list:is(.g2,.g3) .bignum b{font-size:1.8rem}
+  #list:is(.g2,.g3) .bignum span{font-size:.85rem}
+  #list:is(.g2,.g3) .ddstats{display:flex;flex-direction:column;gap:3px;align-self:stretch}
+  #list:is(.g2,.g3) .dd{padding:2px}
+  #list:is(.g2,.g3) .dd b{font-size:1rem}
+  #list:is(.g2,.g3) .chart{gap:2px}
+  #list:is(.g2,.g3) .bnum{font-size:.6rem}
+  #list:is(.g2,.g3) .bar .team-logo.bl{display:none}
+  /* menos barras para os números caberem: 8 no 2x2 e 5 no 3x3 */
+  #list.g2 .chart .bar:nth-last-child(n+10){display:none}
+  #list.g3 .chart .bar:nth-last-child(n+7){display:none}
+  /* mais baixos: botões em ícone, PTS/REB/AST lado a lado, sem a frase de espera e gráfico menor */
+  #list:is(.g2,.g3) .cardacts{flex-direction:row;justify-content:center}
+  #list:is(.g2,.g3) .cardacts button{font-size:0;flex:1;padding:3px 0}
+  #list:is(.g2,.g3) .cardacts button::after{content:'🔔';font-size:.8rem}
+  #list:is(.g2,.g3) .cardacts button.muted::after{content:'🔕'}
+  #list:is(.g2,.g3) .cardacts button.del::after{content:'✕'}
+  #list:is(.g2,.g3) .live:not(.on) .liveinfo p{display:none}
+  #list:is(.g2,.g3) .liveinfo *{letter-spacing:0}
+  #list:is(.g2,.g3) .ddstats{flex-direction:row;gap:2px}
+  #list:is(.g2,.g3) .dd{flex:1;padding:1px 0;font-size:.6rem}
+  #list:is(.g2,.g3) .dd *{letter-spacing:0}
+  #list:is(.g2,.g3) .chart{zoom:.65}
+  #list:is(.g2,.g3) .bnum{font-size:.85rem}
+  #list.g3 .dd *{font-size:.55rem;white-space:nowrap;overflow-wrap:normal}
+  #list.g3 .dd b{font-size:.85rem}
+  #list.g3 .dd{border-width:1px}
+  #list.g3 .live{padding:4px 1px}
+  #list:is(.g2,.g3) .liveinfo :not(p){font-size:.65rem}
+  #list:is(.g2,.g3) header .starbtn{margin:0;padding:0;align-self:center}
+}
+</style>
 <section id="lesoes">
 <h2>Jogadores fora e questionáveis</h2>
 <p class="hint" id="lesnote">Carregando o relatório de lesões…</p>
@@ -518,7 +576,7 @@ function toggleFavPlayer(label){
 function toggleFavTeam(ab){
   ab=toTri(ab);
   favTeam=(favTeam===ab)?null:ab;
-  saveFavs();renderFavDrawer();
+  saveFavs();renderFavDrawer();syncTeamTheme();
   if(typeof updateStandings==='function')updateStandings();
   if(typeof updateEspnGames==='function')updateEspnGames();
   return true;
@@ -836,18 +894,36 @@ function setAlertType(a){
   const d=$('alertDrawer');if(d)d.open=false;
 }
 function systemDark(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches}
-function currentTheme(){try{const t=localStorage.getItem(THEME_KEY);if(t==='dark'||t==='light'||t==='black')return t}catch(e){}return systemDark()?'dark':'light'}
+/* Tema da franquia: [cor de fundo, cor de destaque] */
+const TEAM_COLORS={ATL:['#5a0f18','#e03a3e'],BOS:['#00471b','#008a45'],BKN:['#222222','#777777'],CHA:['#1d1160','#00899c'],CHI:['#4a0a14','#ce1141'],CLE:['#6f263d','#ffb81c'],DAL:['#002b5e','#0070d0'],DEN:['#0e2240','#fec524'],DET:['#1d2d6b','#c8102e'],GSW:['#1d428a','#ffc72c'],HOU:['#3d0a10','#ce1141'],IND:['#002d62','#fdbb30'],LAC:['#0c2340','#c8102e'],LAL:['#552583','#fdb927'],MEM:['#12173f','#5d76a9'],MIA:['#3d0016','#c8102e'],MIL:['#00471b','#eee1c6'],MIN:['#0c2340','#78be20'],NOP:['#0c2340','#c8102e'],NYK:['#00356b','#f58426'],OKC:['#002d62','#007ac1'],ORL:['#0b1f33','#0077c0'],PHI:['#002b5c','#ed174c'],PHX:['#1d1160','#e56020'],POR:['#2b0608','#e03a3e'],SAC:['#2e1a47','#8a5fc0'],SAS:['#1a1a1a','#8a8f94'],TOR:['#3a0a14','#ce1141'],UTA:['#2b1660','#8a5ae0'],WAS:['#002b5c','#e31837']};
+function paintTeam(tc){
+  const r=document.documentElement,mix=(a,n,b)=>'color-mix(in srgb,'+a+' '+n+'%,'+b+')';
+  const vars=tc?{'--bg':mix(tc[0],60,'#000'),'--card':mix(tc[0],85,'#000'),'--line':mix(tc[0],65,'#fff'),'--ball':tc[1],'--ink':'#f4f6fb','--mute':'#c3cbdc'}:{};
+  for(const k of ['--bg','--card','--line','--ball','--ink','--mute'])vars[k]?r.style.setProperty(k,vars[k]):r.style.removeProperty(k);
+  const rgb=tc&&parseInt(tc[1].slice(1),16),claro=tc&&(.299*(rgb>>16)+.587*(rgb>>8&255)+.114*(rgb&255))>150;
+  r.toggleAttribute('data-destaque-claro',!!claro);
+}
+/* O botão só aparece com um time favorito */
+function syncTeamTheme(){
+  const b=document.querySelector('.theme-opt[data-t="team"]'),ab=favTeam&&toTri(favTeam),tc=TEAM_COLORS[ab];
+  b.hidden=!tc;
+  if(tc){b.textContent='★ Tema '+ab;b.style.background=tc[0];b.style.color='#fff';b.style.borderColor=tc[1]}
+  applyTheme(currentTheme());
+}
+function currentTheme(){try{const t=localStorage.getItem(THEME_KEY);if(t==='dark'||t==='light'||t==='black'||(t==='team'&&TEAM_COLORS[toTri(favTeam)]))return t}catch(e){}return systemDark()?'dark':'light'}
 function applyTheme(t){
   const root=document.documentElement;
-  root.setAttribute('data-theme',t==='black'?'black':t==='dark'?'dark':'light');
+  const tc=t==='team'?TEAM_COLORS[toTri(favTeam)]:null;
+  root.setAttribute('data-theme',t==='black'?'black':t==='dark'||tc?'dark':'light');
+  paintTeam(tc);
   document.querySelectorAll('.theme-opt').forEach(b=>{
     const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   });
   const sum=$('themeDrawer')?.querySelector('summary');
-  if(sum)sum.textContent='Temas · '+(t==='black'?'Preto':t==='dark'?'Escuro':'Claro');
+  if(sum)sum.textContent='Temas · '+(tc?toTri(favTeam):t==='black'?'Preto':t==='dark'?'Escuro':'Claro');
 }
 function setTheme(t){
-  if(!['light','dark','black'].includes(t))return;
+  if(!['light','dark','black','team'].includes(t))return;
   try{localStorage.setItem(THEME_KEY,t)}catch(e){}
   applyTheme(t);
   const d=$('themeDrawer');if(d)d.open=false;
@@ -1123,7 +1199,7 @@ function render(){
   let anyBump=false;
   data.map((t,i)=>({t,i,k:sortKey(t)})).sort((a,b)=>b.k-a.k).forEach(({t,i})=>{
     const under=t.d==='under';
-    const a=el('article'),h=el('header'),id=el('div'),acts=el('div','cardacts'),del=el('button','','Remover');
+    const a=el('article'),h=el('header'),id=el('div'),acts=el('div','cardacts'),del=el('button','del','Remover');
     id.className='card-id';
     const infoBox=el('div'),sub=el('p','sub'),ab=extractAb(t.p);
     if(ab)sub.append(makeTeamLogo(ab,'sm'));
@@ -1788,6 +1864,7 @@ document.querySelectorAll('#vb button').forEach(b=>b.onclick=()=>{cols=+b.datase
 document.querySelectorAll('#ob button').forEach(b=>b.onclick=()=>{order=b.dataset.o;try{localStorage.setItem('radar-nba-order',order)}catch(e){}applyOrder();render()});
 $('notifbtn').onclick=toggleNotif;syncNotifBtn();
 document.querySelectorAll('.theme-opt').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+syncTeamTheme();
 document.querySelectorAll('.sound-opt').forEach(b=>b.onclick=()=>setSoundType(b.dataset.s));
 document.querySelectorAll('.alert-opt').forEach(b=>b.onclick=()=>setAlertType(b.dataset.a));
 applyTheme(currentTheme());syncSoundType();syncAlertType();
