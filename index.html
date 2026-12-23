@@ -462,6 +462,9 @@ article.bump .bignum b{animation:numFlash .55s ease}
   #list:not(.g2,.g3) :is(header,.card-id){flex-wrap:wrap;min-width:0}
   #list:not(.g2,.g3) .card-id>div{flex:1 1 0;min-width:0}
   #list:not(.g2,.g3){grid-template-columns:minmax(0,1fr)}
+  /* fotos menores nos cards do celular */
+  #list:not(.g2,.g3) .card-id>:first-child{width:56px;height:56px;min-width:56px;flex:0 0 56px;font-size:1.1rem}
+  #list .card-id>:first-child img:not(.team-logo){width:100%;height:100%;object-fit:cover;object-position:top}
   #list.g2{--cols:2}#list.g3{--cols:3}
   #list:is(.g2,.g3){gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
   #list:is(.g2,.g3) article{padding:6px 5px;min-width:0;overflow-wrap:anywhere}
