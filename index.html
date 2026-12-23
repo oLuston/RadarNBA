@@ -177,6 +177,34 @@ article.bump .bignum b{animation:numFlash .55s ease}
 .g3 header,.g2 header{flex-wrap:wrap}.g3 .goalbadge b{font-size:1.4rem}
 @media (max-width:900px){#list.g3{--cols:2}}
 @media (max-width:600px){#list.g2,#list.g3{--cols:1}}
+/* Grades 4x4 e 5x5: lista mais larga que a página e cards compactos */
+#list.g4{--cols:4}#list.g5{--cols:5}
+#list.g4,#list.g5{--w:min(calc(100vw - 32px),1800px);width:var(--w);margin-left:calc(50% - var(--w) / 2);gap:10px}
+:is(.g4,.g5) article{padding:10px;min-width:0}
+:is(.g4,.g5) header{flex-wrap:wrap;gap:6px}
+:is(.g4,.g5) .card-id{flex:1 1 100%;gap:8px}
+:is(.g4,.g5) .card-id>:first-child{width:44px;height:44px;min-width:44px;flex:0 0 44px;font-size:.95rem}
+:is(.g4,.g5) .card-id>div{min-width:0;overflow-wrap:anywhere}
+:is(.g4,.g5) h2{font-size:1.15rem;margin:0}
+:is(.g4,.g5) .goalbadge{padding:2px 8px}
+:is(.g4,.g5) .goalbadge b{font-size:1.2rem}
+:is(.g4,.g5) .cardacts{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}
+:is(.g4,.g5) .cardacts button{font-size:.72rem;padding:4px 7px}
+:is(.g4,.g5) .live{padding:8px;margin:8px 0 6px;gap:6px 10px}
+:is(.g4,.g5) .liveinfo{flex:1 1 100%;font-size:.85rem}
+:is(.g4,.g5) .bignum b{font-size:2.8rem}
+:is(.g4,.g5) .bignum span{font-size:1.2rem}
+:is(.g4,.g5) .ddstats{gap:4px}
+:is(.g4,.g5) .dd{padding:4px 2px;min-width:0}
+:is(.g4,.g5) .dd b{font-size:1.4rem}
+:is(.g4,.g5) .chart{gap:2px}
+:is(.g4,.g5) .bar{min-width:0}
+:is(.g4,.g5) .bnum{font-size:.7rem}
+:is(.g4,.g5) .bar .team-logo.bl{display:none}
+@media (max-width:1199px){#list.g5{--cols:4}}
+@media (max-width:999px){#list.g4,#list.g5{--cols:3}}
+@media (max-width:800px){#list.g4,#list.g5{--cols:2}}
+@media (max-width:600px){#list.g4,#list.g5{--cols:1}}
 #toasts{position:fixed;z-index:100;right:16px;bottom:16px;display:flex;flex-direction:column;gap:10px;max-width:min(360px,calc(100vw - 32px));pointer-events:none}
 .toast{pointer-events:auto;background:var(--card);color:var(--ink);border:2px solid var(--ball);border-radius:12px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.28);animation:toastIn .35s ease}
 .toast.ok{border-color:#1a7f4b}.toast.bad{border-color:#d12d2d}
@@ -352,7 +380,7 @@ article.bump .bignum b{animation:numFlash .55s ease}
 <p id="rs" role="status">Carregando os nomes dos jogadores…</p>
 <div class="viewbar">
   <span>Cartões em grade:</span>
-  <span id="vb" role="group" aria-label="Layout dos cartões"><button type="button" data-c="1">1x1</button><button type="button" data-c="2">2x2</button><button type="button" data-c="3">3x3</button></span>
+  <span id="vb" role="group" aria-label="Layout dos cartões"><button type="button" data-c="1">1x1</button><button type="button" data-c="2">2x2</button><button type="button" data-c="3">3x3</button><button type="button" data-c="4">4x4</button><button type="button" data-c="5">5x5</button></span>
   <span>Ordenar:</span>
   <span id="ob" role="group" aria-label="Ordem dos cartões">
     <button type="button" data-o="near">Mais perto da meta</button>
@@ -905,7 +933,7 @@ function checkGoals(){
   if(changed)try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   goalsPrimed=true;
 }
-let cols=1;try{const v=+localStorage.getItem('radar-nba-grid');if([1,2,3].includes(v))cols=v}catch(e){}
+let cols=1;try{const v=+localStorage.getItem('radar-nba-grid');if([1,2,3,4,5].includes(v))cols=v}catch(e){}
 let order='near';try{const v=localStorage.getItem('radar-nba-order');if(['near','far','end'].includes(v))order=v}catch(e){}
 function applyCols(){$('list').className='g'+cols;document.querySelectorAll('#vb button').forEach(b=>{const on=+b.dataset.c===cols;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)})}
 function applyOrder(){document.querySelectorAll('#ob button').forEach(b=>{const on=b.dataset.o===order;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)})}
