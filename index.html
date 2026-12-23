@@ -338,6 +338,9 @@ article.bump .bignum b{animation:numFlash .55s ease}
         <div id="favTeamBox" class="fav-list"><p class="fav-empty">Nenhum time favoritado</p></div>
         <div class="fav-sec">Jogadores (até 10)</div>
         <div id="favPlayersBox" class="fav-list"><p class="fav-empty">Nenhum jogador favoritado</p></div>
+        <div class="fav-sec">Notificar</div>
+        <label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" id="favNp" checked> Jogadores favoritos</label>
+        <label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" id="favNt" checked> Time favorito</label>
       </div>
     </details>
     <details class="drawer" id="themeDrawer">
@@ -439,6 +442,23 @@ article.bump .bignum b{animation:numFlash .55s ease}
 <p id="status" role="status">Buscando jogos…</p>
 <p id="livestatus" class="livestatus" role="status"></p>
 <details id="all" open><summary>Lista de jogadores da NBA</summary><span id="n"></span> <input id="q" placeholder="Filtrar por jogador ou time" aria-label="Filtrar por jogador ou time"><ul id="roster"></ul></details>
+<style>
+#lesoes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+#fora,#quest{max-height:420px;overflow-y:auto}
+#lesoes h4{display:flex;align-items:center;gap:6px;margin:12px 0 4px}
+#lesoes ul{margin:0;padding:0;list-style:none}
+#lesoes li{display:flex;align-items:center;gap:8px;padding:3px 0}
+#lesoes li small{display:block;opacity:.7}
+</style>
+<section id="lesoes">
+<h2>Jogadores fora e questionáveis</h2>
+<p class="hint" id="lesnote">Carregando o relatório de lesões…</p>
+<div class="cols">
+<div><h3 id="foratit">Fora</h3><div id="fora"></div></div>
+<div><h3 id="quettit">Questionáveis</h3><div id="quest"></div></div>
+</div>
+</section>
+
 <h2>Classificação NBA</h2>
 <p class="hint">Atualiza automaticamente (fonte ESPN). Melhor campanha no topo.</p>
 <div class="standings-wrap" id="standings"><p>Carregando classificação…</p></div>
@@ -871,6 +891,46 @@ async function pushLiveStats(){
     await showSysNotif('Radar NBA · ao vivo',{body:txt,tag:'radar-nba-live',renotify:false,silent:true,requireInteraction:true});
   }catch(e){}
 }
+/* Favoritos: PTS/REB/AST dos jogadores e placar do time. Cada um tem uma notificação própria, atualizada no lugar */
+const favSent={};
+/* Escolha do usuário: o que notificar (começa ligado) */
+const favOpt={p:true,t:true};
+try{Object.assign(favOpt,JSON.parse(localStorage.getItem('radarnba.favnotif')||'{}'))}catch(e){}
+for(const [id,key,pre] of [['favNp','p','fav-p-'],['favNt','t','fav-t-']]){
+  const cb=$(id);cb.checked=favOpt[key];
+  cb.onchange=async()=>{
+    favOpt[key]=cb.checked;
+    try{localStorage.setItem('radarnba.favnotif',JSON.stringify(favOpt))}catch(e){}
+    if(cb.checked){pushFavs();return}
+    for(const tag in favSent)if(tag.startsWith(pre))delete favSent[tag];
+    try{const reg=await navigator.serviceWorker.getRegistration();(await reg.getNotifications()).forEach(n=>{if(n.tag.startsWith(pre))n.close()})}catch(e){}
+  };
+}
+function favPush(tag,title,body,live){
+  const old=favSent[tag];
+  if(!live&&!(old&&old.live))return; /* encerrado: só avisa se o jogo foi acompanhado ao vivo */
+  if(old&&old.body===body&&old.live===live)return;
+  favSent[tag]={body,live};
+  showSysNotif(title,{body,tag,renotify:false,silent:!!old&&live});
+}
+function pushFavs(){
+  if(!notifOn||!('Notification' in window)||Notification.permission!=='granted')return;
+  for(const label of favOpt.p?favPlayers:[]){
+    const nome=String(label).replace(/\s*\([A-Z]+\)\s*$/,''),k=norm(nome),lv=now[k];
+    if(!lv||!lv.row||lv.dnp)continue;
+    const n=c=>lv.row[c]??0;
+    favPush('fav-p-'+k+'-'+lv.id,(lv.live?'★ ':'★ Final · ')+nome,n('PTS')+' PTS · '+n('REB')+' REB · '+n('AST')+' AST',!!lv.live);
+  }
+  if(!favOpt.t||!favTeam)return;
+  for(const g of lastEspnEvents){
+    const cs=g.competitions?.[0]?.competitors||[];
+    if(!cs.some(c=>isFavTeam(c.team?.abbreviation)))continue;
+    const side=h=>cs.find(c=>c.homeAway===h),a=side('away'),h=side('home'),state=g.status?.type?.state;
+    if(!a||!h||state==='pre')continue;
+    const live=state==='in';
+    favPush('fav-t-'+g.id,live?'★ Placar ao vivo':'★ Fim de jogo',a.team.abbreviation+' '+a.score+' x '+h.score+' '+h.team.abbreviation+(live&&g.status.period?' · '+g.status.period+'º período':''),live);
+  }
+}
 function alertMeta(title,body,kind){
   toast(title,body,kind);
   browserNotify(title,body);
@@ -1030,12 +1090,30 @@ async function fetchNbaGameDay(){
   }));
   return map;
 }
+/* Listas de fora e questionáveis, separadas por time */
+function renderInjLists(){
+  const names={};TEAMS.split('\n').forEach(l=>{const [ab,t]=l.split('|');names[ab]=t});
+  for(const [code,box,tit,label] of [['F','fora','foratit','Fora'],['Q','quest','quettit','Questionáveis']]){
+    const teams={};let n=0;
+    roster.forEach(r=>{const i=injState[injKey(r.name)],ab=extractAb(r.label);if(i&&i.code===code&&ab){(teams[ab]=teams[ab]||[]).push([r.name,i]);n++}});
+    $(tit).textContent=label+' ('+n+')';$(box).textContent='';
+    Object.keys(teams).sort((a,b)=>(names[a]||a).localeCompare(names[b]||b,'pt')).forEach(ab=>{
+      const h=el('h4'),ul=el('ul');h.append(makeTeamLogo(ab,'sm'),document.createTextNode((names[ab]||ab)+' ('+ab+')'));
+      teams[ab].sort((a,b)=>a[0].localeCompare(b[0],'pt')).forEach(([nm,i])=>{
+        const li=el('li'),txt=el('span','',nm);txt.append(el('small','',i.text));li.append(makeAvatar(nm,'sm'),txt);ul.append(li);
+      });
+      $(box).append(h,ul);
+    });
+    if(!n)$(box).append(el('p','','Nenhum jogador nesta lista.'));
+  }
+}
 async function updateInjuries(){
   if(injBusy)return;injBusy=true;
   try{
     try{injEspn=await fetchEspnInjuries()}catch(e){console.warn('Lesões da ESPN indisponíveis:',e.message)}
     try{injNba=await fetchNbaGameDay()}catch(e){injNba={}}
-    injRebuild();
+    injRebuild();renderInjLists();
+    $('lesnote').textContent=Object.keys(injState).length?'Fontes: ESPN e NBA. Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. "Questionáveis" inclui dúvida (doubtful) e dia a dia.':'Sem dados de lesões no momento. Tentaremos de novo em 2 minutos.';
   }finally{injBusy=false}
 }
 
@@ -1499,6 +1577,7 @@ async function updateNbaStats(){
     now=found;
     try{checkGoals()}catch(e){console.warn('Falha nos alertas:',e)}
     pushLiveStats();
+    pushFavs();
     save();
     if(st)st.textContent='Números ao vivo atualizados às '+hora()+' ('+fonte+')'+(fonte==='ESPN'?'. A NBA não respondeu'+(nbaErr?' ('+nbaErr+')':'')+'; nesta fonte, quem está em quadra é calculado pelas substituições do jogo.':'.');
   }catch(e){
