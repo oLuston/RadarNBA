@@ -127,8 +127,8 @@ article{border-left:6px solid var(--ball)}
 .fill{height:100%;background:var(--ball);border-radius:999px;transition:width .6s}.fill.done{background:#1a7f4b}
 .progtxt{margin:4px 0 8px;font-weight:600;font-size:.9rem}
 .combo{position:relative;display:block}.combo input{width:100%}
-#dd{position:absolute;z-index:20;left:0;top:100%;width:max(100%,290px);max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-#dd[hidden]{display:none}
+#dd,#sdd{position:absolute;z-index:20;left:0;top:100%;width:max(100%,290px);max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#dd[hidden],#sdd[hidden]{display:none}
 .dgroup{display:block;position:sticky;top:0;padding:5px 10px;background:var(--bg);color:var(--mute);font:700 1rem "Barlow Condensed",Impact,sans-serif}
 .dopt{display:block;padding:7px 12px;cursor:pointer;font-weight:400}.dopt:hover,.dopt.on{background:color-mix(in srgb,var(--ball) 22%,transparent)}
 .live{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:14px 0 8px;padding:12px 18px;border-radius:12px;background:var(--bg);border:3px solid var(--line)}
@@ -150,6 +150,7 @@ article{border-left:6px solid var(--ball)}
 .viewbar small{color:var(--mute);font-weight:400}
 #vb,#ob{display:inline-flex}#vb button,#ob button{border-radius:0;padding:6px 16px;margin-left:-1px}
 #vb button:first-child,#ob button:first-child{border-radius:6px 0 0 6px;margin-left:0}#vb button:last-child,#ob button:last-child{border-radius:0 6px 6px 0}
+#vb button[hidden]{display:none}#vb:has([data-c="4"][hidden]) [data-c="3"]{border-radius:0 6px 6px 0}
 #vb button.on,#ob button.on{background:var(--ball);border-color:var(--ball);color:#fff}
 .scoreline{font:700 1.05rem "Barlow Condensed",Impact,sans-serif;letter-spacing:.02em;color:var(--ink);margin:2px 0 0}
 .scoreline em{font-style:normal;color:var(--mute);font-weight:600}
@@ -378,9 +379,36 @@ article.bump .bignum b{animation:numFlash .55s ease}
 </form>
 <div id="chips" aria-label="Jogadores selecionados"></div>
 <p id="rs" role="status">Carregando os nomes dos jogadores…</p>
+<style>
+/* Pesquisa de jogador na margem esquerda em telas largas */
+@media (min-width:1650px){
+  #busca{position:absolute;top:16px;left:12px;width:calc((100% - 1180px) / 2 - 12px);box-sizing:border-box}
+  #busca h2{margin:0 0 10px;font-size:1.4rem}
+  #sf{flex-direction:column;align-items:stretch}
+  #sf label{flex:none}
+  #sf :is(input,select){width:100%;box-sizing:border-box;min-width:0}
+  #sres article{padding:10px}
+  #sres .chart{gap:2px}
+  #sres .bnum{font-size:.7rem}
+  #sres .bar{min-width:0}
+  #sres .bar .team-logo.bl{width:100%}
+  #list.g4,#list.g5{--w:calc(50vw + 574px - 28px);margin-left:0}
+}
+</style>
+<section id="busca" aria-labelledby="buscat">
+<h2 id="buscat">Pesquisar jogador</h2>
+<form id="sf">
+<label>Jogador<span class="combo"><input id="sp" role="combobox" autocomplete="off" aria-expanded="false" aria-controls="sdd" required placeholder="Digite jogador ou time"><span id="sdd" role="listbox" hidden></span></span></label>
+<label>Estatística<select id="ss"></select></label>
+<label>Meta por jogo<input id="sg" type="number" min="0.5" step="0.5" required placeholder="Ex.: 25"></label>
+<button class="main">Pesquisar</button>
+<button type="button" id="sadd">Adicionar aos cards</button>
+</form>
+<div id="sres" aria-live="polite"></div>
+</section>
 <div class="viewbar">
-  <span>Cartões em grade:</span>
-  <span id="vb" role="group" aria-label="Layout dos cartões"><button type="button" data-c="1">1x1</button><button type="button" data-c="2">2x2</button><button type="button" data-c="3">3x3</button><button type="button" data-c="4">4x4</button><button type="button" data-c="5">5x5</button></span>
+  <span>Cartões em <span id="gsec" style="user-select:none">grade</span>:</span>
+  <span id="vb" role="group" aria-label="Layout dos cartões"><button type="button" data-c="1">1x1</button><button type="button" data-c="2">2x2</button><button type="button" data-c="3">3x3</button><button type="button" data-c="4" hidden>4x4</button><button type="button" data-c="5" hidden>5x5</button></span>
   <span>Ordenar:</span>
   <span id="ob" role="group" aria-label="Ordem dos cartões">
     <button type="button" data-o="near">Mais perto da meta</button>
@@ -542,6 +570,7 @@ const nbaIds={
   'zion williamson':1629627,'scottie barnes':1630567
 };
 const LOCAL_PHOTOS={
+  'morez johnson jr':'https://cdn.nba.com/headshots/nba/latest/1040x760/1643516.png',
   'aday mara':'https://cdn.nba.com/headshots/nba/latest/1040x760/1643530.png',
   'brayden burries':'https://cdn.nba.com/headshots/nba/latest/1040x760/1643415.png',
   'dayron sharpe':'https://cdn.nba.com/headshots/nba/latest/1040x760/1630549.png',
@@ -933,7 +962,7 @@ function checkGoals(){
   if(changed)try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   goalsPrimed=true;
 }
-let cols=1;try{const v=+localStorage.getItem('radar-nba-grid');if([1,2,3,4,5].includes(v))cols=v}catch(e){}
+let cols=1;try{const v=+localStorage.getItem('radar-nba-grid');if([1,2,3,4,5].includes(v))cols=Math.min(v,3)}catch(e){}
 let order='near';try{const v=localStorage.getItem('radar-nba-order');if(['near','far','end'].includes(v))order=v}catch(e){}
 function applyCols(){$('list').className='g'+cols;document.querySelectorAll('#vb button').forEach(b=>{const on=+b.dataset.c===cols;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)})}
 function applyOrder(){document.querySelectorAll('#ob button').forEach(b=>{const on=b.dataset.o===order;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)})}
@@ -1680,6 +1709,7 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('details.drawer[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});
 });
 if(window.matchMedia){try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{try{if(!localStorage.getItem(THEME_KEY))applyTheme(currentTheme())}catch(e){}})}catch(e){}}
+let gsecN=0;$('gsec').onclick=()=>{if(++gsecN===5)document.querySelectorAll('#vb button[hidden]').forEach(b=>b.hidden=false)};
 applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaPhotos();renderFavDrawer();updateInjuries();setInterval(updateInjuries,120000);setInterval(update,5000);
 </script>
 
@@ -2189,6 +2219,83 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
   window.openTeam=ab=>open(teamView(ab));
   window.openGame=(id,away,home)=>open(gameView(id,away,home));
   buildSection();
+})();
+</script>
+<script>
+/* Pesquisa de jogador: gráfico dos últimos jogos */
+(function(){
+  let seq=0;
+  $('ss').innerHTML=$('s').innerHTML;
+  /* Lista com fotos, no mesmo padrão do campo "Jogador" */
+  const inp=$('sp'),box=$('sdd');let at=-1;
+  const shut=()=>{box.hidden=true;at=-1;inp.setAttribute('aria-expanded','false')};
+  const choose=l=>{inp.value=l;shut()};
+  function open(){
+    const q=norm(inp.value);box.textContent='';at=-1;let n=0;
+    for(const line of TEAMS.split('\n')){
+      const [ab,team,names]=line.split('|'),teamHit=q&&norm(team+' '+ab).includes(q);
+      const list=names.split(';').filter(x=>!q||teamHit||norm(x+' ('+ab+')').includes(q)).sort((a,b)=>a.localeCompare(b,'pt'));
+      if(!list.length)continue;
+      const grp=el('span','dgroup');grp.append(makeTeamLogo(ab,'sm'),document.createTextNode(team+' ('+ab+')'));box.append(grp);
+      list.forEach(x=>{
+        const label=x+' ('+ab+')',o=el('span','dopt');
+        o.append(makeTeamLogo(ab,'sm'),makeAvatar(x,'sm'),document.createTextNode(label));
+        o.setAttribute('role','option');o.dataset.label=label;
+        o.onmousedown=e=>{e.preventDefault();choose(label)};box.append(o);n++;
+      });
+    }
+    if(!n)box.append(el('span','dgroup','Nenhum jogador ou time encontrado'));
+    box.hidden=false;inp.setAttribute('aria-expanded','true');
+  }
+  inp.oninput=inp.onfocus=inp.onclick=open;inp.onblur=shut;
+  inp.onkeydown=e=>{
+    if(e.key==='Escape'){shut();return}
+    if(box.hidden)return;
+    const opts=box.querySelectorAll('.dopt');
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();if(!opts.length)return;
+      at=e.key==='ArrowDown'?(at+1)%opts.length:(at<=0?opts.length:at)-1;
+      opts.forEach((o,i)=>o.classList.toggle('on',i===at));opts[at].scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'&&at>=0&&opts[at]){e.preventDefault();choose(opts[at].dataset.label)}
+  };
+  $('ss').onchange=()=>{if(DD_STATS[$('ss').value])$('sg').value=1};
+  const say=m=>$('sres').replaceChildren(el('p','',m));
+  function find(){
+    const q=norm($('sp').value.trim());if(!q)return null;
+    let h=roster.find(r=>norm(r.label)===q);
+    if(!h){const c=roster.filter(r=>norm(r.name).includes(q));if(c.length===1)h=c[0]}
+    if(!h)say('Não achei um único jogador com esse nome. Escolha um da lista.');
+    return h;
+  }
+  $('sf').onsubmit=async e=>{
+    e.preventDefault();const h=find();if(!h)return;
+    const stat=$('ss').value,g=DD_STATS[stat]?1:Number($('sg').value),my=++seq;
+    say('Buscando os últimos jogos…');
+    try{
+      const rows=await window.RadarData.playerGames(norm(h.label),extractAb(h.label));
+      if(my!==seq)return;
+      const last=rows.map(x=>({v:value(x.row,stat),opp:x.opp,date:x.date})).filter(x=>x.v!=null).slice(-15);
+      if(!last.length){say('Nenhum jogo recente encontrado para '+h.label+'.');return}
+      const max=Math.max(g,...last.map(x=>x.v)),hpx=q=>46+Math.max(0,q)/max*104,c=el('div','chart');
+      c.setAttribute('role','img');c.setAttribute('aria-label','Últimos jogos: '+last.map(x=>fmt(x.v)).join(', '));
+      last.forEach(x=>{
+        const b=el('div','bar'+(x.v>=g?' hit':''));b.style.height=hpx(x.v)+'px';b.append(el('span','bnum',fmt(x.v)));
+        const om=String(x.opp||'').match(/^(vs|@)\s+(\S+)/);if(om)b.append(makeTeamLogo(om[2],'bl'));
+        b.title=fmt(x.v)+(x.opp?' · '+x.opp:'')+(x.date?' · '+new Date(x.date).toLocaleDateString('pt-BR'):'');c.append(b);
+      });
+      const line=el('div','goal');line.style.bottom=hpx(g)+'px';c.append(line);
+      const art=el('article'),head=el('div','card-id');
+      head.append(makeAvatar(h.label),el('b','',h.label+' · '+stat));
+      art.append(head,el('p','',last.filter(x=>x.v>=g).length+' de '+last.length+' jogos com '+fmt(g)+' ou mais'),c);
+      $('sres').replaceChildren(art);
+    }catch(err){if(my===seq)say('Não consegui carregar os jogos agora. Tente de novo em instantes.')}
+  };
+  $('sadd').onclick=()=>{
+    if(!$('sf').reportValidity())return;const h=find();if(!h)return;
+    const stat=$('ss').value;
+    if(data.some(t=>t.p===h.label&&t.s===stat&&(t.d||'over')==='over')){say('Esse card já existe.');return}
+    data.unshift({p:h.label,s:stat,g:DD_STATS[stat]?1:Number($('sg').value),d:'over',v:[]});save();update();$('sadd').textContent='Card adicionado';setTimeout(()=>$('sadd').textContent='Adicionar aos cards',2000);
+  };
 })();
 </script>
 </body>
