@@ -1593,6 +1593,15 @@ async function nbaLiveStats(){
 
 const ESPN_SUMMARY='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=';
 const espnBoxCache={};
+/* A ESPN manda "convertidas-tentadas" (ex.: "2-5"): separa em colunas próprias */
+function splitMadeAtt(row){
+  const par=x=>{const m=String(x??'').match(/^\s*(\d+)\s*-\s*(\d+)/);return m?[+m[1],+m[2]]:null};
+  const ft=par(row.FT),tp=par(row['3PT']),fg=par(row.FG),two=par(row['2PT']);
+  if(ft){row.FTM=ft[0];row.FTA=ft[1]}
+  if(tp)row['3PA']=tp[1];
+  if(two){row['2PM']=two[0];row['2PA']=two[1]}
+  else if(fg&&tp){row['2PM']=fg[0]-tp[0];row['2PA']=fg[1]-tp[1]}
+}
 async function espnLiveStats(){
   let events=lastEspnEvents;
   if(!events.length)events=(await fetchGameDayEvents()).events;
@@ -1619,6 +1628,7 @@ async function espnLiveStats(){
         if(p.starter===true)on.add(norm(nm));
         if(!(p.stats||[]).length)continue;
         const row={};labels.forEach((l,i)=>row[l]=p.stats[i]);
+        splitMadeAtt(row);
         entries.push({k:norm(nm),row,starter:p.starter===true});
       }
     }
