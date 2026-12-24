@@ -950,6 +950,7 @@ function browserNotify(title,body){
   showSysNotif(title,{body,tag:'radar-nba-'+Date.now(),silent:false,vibrate:[200,100,200]});
 }
 let lastLiveTxt='';
+let liveSent=[];
 async function pushLiveStats(){
   if(!notifOn||!('Notification' in window)||Notification.permission!=='granted')return;
   const lines=[];
@@ -960,13 +961,28 @@ async function pushLiveStats(){
     const dd=DD_STATS[t.s];
     lines.push(nome+' · '+t.s.replace(/\s*\(.*\)$/,'')+': '+(dd?(pv?'sim ✓':'ainda não'):fmt(pv)+' / '+fmt(t.g)+(pv>=t.g?' ✓':'')));
   }
-  const txt=lines.slice(0,8).join('\n');
+  /* No telefone: um aviso para cada 5 metas. No computador continua um só */
+  const fone=window.matchMedia('(pointer:coarse)').matches,grupos=[];
+  if(fone)for(let i=0;i<lines.length;i+=5)grupos.push(lines.slice(i,i+5).join('\n'));
+  else if(lines.length)grupos.push(lines.slice(0,8).join('\n'));
+  const txt=grupos.join('\n\n');
   if(txt===lastLiveTxt)return;
+  if(!lastLiveTxt)liveSent=[];
   lastLiveTxt=txt;
+  const antes=liveSent;liveSent=grupos;
   try{
     const reg=swReg||(('serviceWorker' in navigator)?await navigator.serviceWorker.getRegistration():null);
-    if(!txt){if(reg){(await reg.getNotifications({tag:'radar-nba-live'})).forEach(n=>n.close())}return}
-    await showSysNotif('Radar NBA · ao vivo',{body:txt,tag:'radar-nba-live',renotify:false,silent:true,requireInteraction:true});
+    if(reg){ /* fecha os grupos que sobraram */
+      for(const n of await reg.getNotifications()){
+        const m=String(n.tag).match(/^radar-nba-live(?:-(\d+))?$/);
+        if(m&&(!m[1]||+m[1]>grupos.length))n.close();
+      }
+    }
+    /* do último para o primeiro, para o grupo 1 ficar no topo */
+    for(let i=grupos.length-1;i>=0;i--){
+      if(grupos[i]===antes[i]&&antes.length===grupos.length)continue;
+      await showSysNotif('Radar NBA · ao vivo'+(grupos.length>1?' ('+(i+1)+'/'+grupos.length+')':''),{body:grupos[i],tag:'radar-nba-live-'+(i+1),renotify:false,silent:true,requireInteraction:true});
+    }
   }catch(e){}
 }
 /* Favoritos: PTS/REB/AST dos jogadores e placar do time. Cada um tem uma notificação própria, atualizada no lugar */
