@@ -695,7 +695,7 @@ function makeAvatar(name,cls){
   const wrap=el('span','avatar-wrap'+(cls?' '+cls:''));
   const initials=key.split(' ').filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')||'NBA';
   wrap.textContent=initials;
-  wrap.title=name;
+  wrap.title=name;wrap.dataset.nome=name;
   if(local){
     const img=el('img','avatar');
     img.alt='Foto de '+name;
@@ -2618,6 +2618,42 @@ h2.dobra.fechada::before{content:'▸'}
     document.body.append(box);
   }
   neve();setInterval(neve,60000);
+})();
+</script>
+<style>
+.avatar-wrap{touch-action:manipulation;user-select:none}
+.segredo{position:fixed;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:min(36vw,190px);pointer-events:none;z-index:10000;animation:segredo 2s ease forwards}
+@keyframes segredo{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.15)}30%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+</style>
+<script>
+/* Segredos: 3 cliques seguidos na foto */
+(function(){
+  const SEGREDOS={'lebron james':'👑','stephen curry':'👨‍🍳','isaiah jackson':'🧸','jrue holiday':'🎄','austin reaves':'🔺️🧀','jayson tatum':'🍀','matas buzelis':'🇱🇹','josh giddey':'🇦🇺','gui santos':'🇧🇷🐐'};
+  let quem='',cliques=0,espera=null;
+  document.addEventListener('click',e=>{
+    const foto=e.target.closest('.avatar-wrap');
+    if(!foto||foto.closest('.dopt'))return;
+    const k=norm(foto.dataset.nome),emoji=SEGREDOS[k];
+    if(!emoji)return;
+    e.stopPropagation();e.preventDefault();clearTimeout(espera);
+    cliques=k===quem?cliques+1:1;quem=k;
+    if(cliques>=3){
+      cliques=0;
+      document.querySelectorAll('.segredo').forEach(x=>x.remove());
+      const s=el('div','segredo');
+      /* bandeiras como imagem: o Windows não desenha o emoji de bandeira */
+      for(const parte of emoji.split(/(🇱🇹|🇦🇺|🇧🇷)/u).filter(Boolean)){
+        const pais={'🇱🇹':'lt','🇦🇺':'au','🇧🇷':'br'}[parte];
+        if(!pais){s.append(parte);continue}
+        const img=el('img');img.src='https://flagcdn.com/'+pais+'.svg';img.alt=parte;img.style.cssText='width:1.2em;height:auto';img.onerror=()=>img.replaceWith(parte);s.append(img);
+      }
+      (foto.closest('dialog')||document.body).append(s);
+      setTimeout(()=>s.remove(),2000);
+      return;
+    }
+    /* um clique só continua abrindo o perfil, depois de uma pequena espera */
+    espera=setTimeout(()=>{if(cliques===1&&foto.onclick)foto.onclick();cliques=0},450);
+  },true);
 })();
 </script>
 </body>
