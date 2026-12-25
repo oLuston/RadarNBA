@@ -377,7 +377,7 @@ article.bump .bignum b{animation:numFlash .55s ease}
 <div id="toasts" aria-live="polite" aria-relevant="additions"></div>
 <form id="add">
 <label>Jogador<span class="combo"><input id="p" role="combobox" autocomplete="off" aria-expanded="false" aria-controls="dd" placeholder="Digite jogador ou time"><span id="dd" role="listbox" hidden></span></span></label>
-<label>Estatística<select id="s"><option>Pontos</option><option>Rebotes</option><option>Assistências</option><option>Pontos + rebotes</option><option>Pontos + assistências</option><option>Rebotes + assistências</option><option>Pontos + rebotes + assistências</option><option>Cestas de 3</option><option>Roubos de bola</option><option>Tocos</option><option>Roubos + tocos</option><option>Erros (turnovers)</option><option>Minutos</option><option>Duplo-duplo (double-double)</option><option>Triplo-duplo (triple-double)</option><option>Tentativas de lance livre</option><option>Lance livres convertidos</option><option>Tentativas de bolas de 3</option><option>Tentativas de bolas de 2</option><option>Bolas de 2</option><option>Arremessos convertidos</option></select></label>
+<label>Estatística<select id="s"><option>Pontos</option><option>Rebotes</option><option>Assistências</option><option>Pontos + rebotes</option><option>Pontos + assistências</option><option>Rebotes + assistências</option><option>Pontos + rebotes + assistências</option><option>Cestas de 3</option><option>Roubos de bola</option><option>Tocos</option><option>Roubos + tocos</option><option>Erros (turnovers)</option><option>Minutos</option><option>Duplo-duplo (double-double)</option><option>Triplo-duplo (triple-double)</option><option>Tentativas de lance livre</option><option>Lance livres convertidos</option><option>Tentativas de bolas de 3</option><option>Tentativas de bolas de 2</option><option>Bolas de 2</option><option>Arremessos convertidos</option><option>Tentativas de arremesso</option><option>Pontos 1º quarto</option><option>Rebotes 1º quarto</option><option>Assistências 1º quarto</option></select></label>
 <label>Tipo<select id="d"><option value="over">Mais (over)</option><option value="under">Menos (under)</option></select></label>
 <label>Meta por jogo<input id="g" type="number" min="0.5" step="0.5" required placeholder="Ex.: 25"></label>
 <button class="main">Acompanhar selecionados</button>
@@ -1298,7 +1298,7 @@ function render(){
 
 const ESPN_SCOREBOARD='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
 const NBA_LIVE='https://cdn.nba.com/static/json/liveData/';
-const COLS={'Pontos':['PTS'],'Rebotes':['REB'],'Assistências':['AST'],'Pontos + rebotes':['PTS','REB'],'Pontos + assistências':['PTS','AST'],'Rebotes + assistências':['REB','AST'],'Pontos + rebotes + assistências':['PTS','REB','AST'],'Cestas de 3':['3PT'],'Roubos de bola':['STL'],'Tocos':['BLK'],'Roubos + tocos':['STL','BLK'],'Erros (turnovers)':['TO'],'Minutos':['MIN'],'Tentativas de lance livre':['FTA'],'Lance livres convertidos':['FTM'],'Tentativas de bolas de 3':['3PA'],'Tentativas de bolas de 2':['2PA'],'Bolas de 2':['2PM'],'Arremessos convertidos':['FGM']};
+const COLS={'Pontos':['PTS'],'Rebotes':['REB'],'Assistências':['AST'],'Pontos + rebotes':['PTS','REB'],'Pontos + assistências':['PTS','AST'],'Rebotes + assistências':['REB','AST'],'Pontos + rebotes + assistências':['PTS','REB','AST'],'Cestas de 3':['3PT'],'Roubos de bola':['STL'],'Tocos':['BLK'],'Roubos + tocos':['STL','BLK'],'Erros (turnovers)':['TO'],'Minutos':['MIN'],'Tentativas de lance livre':['FTA'],'Lance livres convertidos':['FTM'],'Tentativas de bolas de 3':['3PA'],'Tentativas de bolas de 2':['2PA'],'Bolas de 2':['2PM'],'Arremessos convertidos':['FGM'],'Tentativas de arremesso':['FGA'],'Pontos 1º quarto':['PTS1'],'Rebotes 1º quarto':['REB1'],'Assistências 1º quarto':['AST1']};
 const norm=x=>String(x||'').replace(/\s*\([A-Z]+\)\s*$/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').trim();
 let now={},busy=false;const sumCache={};const prevLive={};
 
@@ -1317,6 +1317,41 @@ function parseIsoMinutes(val){
   return isNaN(n)?null:n;
 }
 
+/* 1º quarto: o boxscore só traz o total, então os números vêm do lance a lance */
+const q1Cache={};
+const q1Needed=()=>data.some(t=>t.s.includes('1º quarto'))||!!$('ss')?.value.includes('1º quarto');
+const q1Zero=()=>({PTS1:0,REB1:0,AST1:0});
+async function addQ1Nba(box,id){
+  if(!box||!q1Needed())return;
+  let m=q1Cache[id];
+  if(!m){
+    try{
+      const r=await withTimeout(NBA_LIVE+'playbyplay/playbyplay_'+encodeURIComponent(id)+'.json',{cache:'no-store'});
+      if(!r.ok)return;
+      const acts=(await r.json()).game?.actions||[];
+      m={};const add=(pid,k,n)=>{if(pid)(m[pid]=m[pid]||q1Zero())[k]+=n};
+      for(const a of acts){
+        if(a.period!==1)continue;
+        const pts={'2pt':2,'3pt':3,freethrow:1}[a.actionType];
+        if(pts&&a.shotResult==='Made'){add(a.personId,'PTS1',pts);add(a.assistPersonId,'AST1',1)}
+        if(a.actionType==='rebound')add(a.personId,'REB1',1);
+      }
+      if(acts.some(a=>a.period>1))q1Cache[id]=m; /* 1º quarto encerrado: não muda mais */
+    }catch(e){return}
+  }
+  for(const t of [box.homeTeam,box.awayTeam])for(const p of t?.players||[])p.q1=m[p.personId]||q1Zero();
+}
+function addQ1Espn(sm){
+  const m={},add=(x,k,n)=>{const id=x?.athlete?.id;if(id)(m[id]=m[id]||q1Zero())[k]+=n};
+  const q=(sm.plays||[]).filter(pl=>pl.period?.number===1);
+  if(!q.length)return;
+  for(const pl of q){
+    const [a,b]=pl.participants||[];
+    if(pl.scoringPlay){add(a,'PTS1',pl.scoreValue||0);if(/assists/i.test(pl.text||''))add(b,'AST1',1)}
+    else if(/rebound/i.test(pl.type?.text||''))add(a,'REB1',1);
+  }
+  for(const team of sm.boxscore?.players||[])for(const st of team.statistics||[])for(const p of st.athletes||[])p.q1=m[p.athlete?.id]||q1Zero();
+}
 function mapNbaPlayerRow(p){
   const st=p?.statistics||{};
   const minRaw=st.minutesCalculated||st.minutes;
@@ -1330,6 +1365,8 @@ function mapNbaPlayerRow(p){
     FTA:st.freeThrowsAttempted??null,
     '3PA':st.threePointersAttempted??null,
     FGM:st.fieldGoalsMade??null,
+    FGA:st.fieldGoalsAttempted??null,
+    PTS1:p.q1?.PTS1??null,REB1:p.q1?.REB1??null,AST1:p.q1?.AST1??null,
     '2PM':st.twoPointersMade??(st.fieldGoalsMade!=null&&st.threePointersMade!=null?st.fieldGoalsMade-st.threePointersMade:null),
     '2PA':st.twoPointersAttempted??(st.fieldGoalsAttempted!=null&&st.threePointersAttempted!=null?st.fieldGoalsAttempted-st.threePointersAttempted:null),
     STL:st.steals??null,
@@ -1564,6 +1601,7 @@ async function nbaLiveStats(){
     }
     if(!box)return;
     okBoxes++;
+    await addQ1Nba(box,g.gameId);
     const away=box.awayTeam||g.awayTeam||{},home=box.homeTeam||g.homeTeam||{};
     const aAb=away.teamTricode||'?',hAb=home.teamTricode||'?';
     const aSc=away.score!=null?away.score:'–',hSc=home.score!=null?home.score:'–';
@@ -1615,7 +1653,7 @@ function splitMadeAtt(row){
   const par=x=>{const m=String(x??'').match(/^\s*(\d+)\s*-\s*(\d+)/);return m?[+m[1],+m[2]]:null};
   const ft=par(row.FT),tp=par(row['3PT']),fg=par(row.FG),two=par(row['2PT']);
   if(ft){row.FTM=ft[0];row.FTA=ft[1]}
-  if(fg)row.FGM=fg[0];
+  if(fg){row.FGM=fg[0];row.FGA=fg[1]}
   if(tp)row['3PA']=tp[1];
   if(two){row['2PM']=two[0];row['2PA']=two[1]}
   else if(fg&&tp){row['2PM']=fg[0]-tp[0];row['2PA']=fg[1]-tp[1]}
@@ -1638,6 +1676,7 @@ async function espnLiveStats(){
     const meta={row:null,game:shortName+(detail?', '+detail:''),id:g.id,live:isLive,state:fim?'post':'in',detail,
       period:g.status?.period||0,clock:g.status?.displayClock||'',
       scoreline:(away.team?.abbreviation||'?')+' '+(away.score??'–')+' x '+(home.score??'–')+' '+(home.team?.abbreviation||'?'),shortName};
+    addQ1Espn(sm);
     const entries=[],on=new Set();
     for(const team of sm.boxscore?.players||[])for(const st of team.statistics||[]){
       const labels=st.labels||st.names||[];
@@ -1646,7 +1685,7 @@ async function espnLiveStats(){
         if(p.starter===true)on.add(norm(nm));
         if(!(p.stats||[]).length)continue;
         const row={};labels.forEach((l,i)=>row[l]=p.stats[i]);
-        splitMadeAtt(row);
+        splitMadeAtt(row);Object.assign(row,p.q1);
         entries.push({k:norm(nm),row,starter:p.starter===true});
       }
     }
@@ -1935,8 +1974,9 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
     games.sort(sortDate);sched=games;schedAt=Date.now();return sched;
   }
   async function loadNbaBox(id){
-    if(nbaBox[id])return nbaBox[id];
+    if(nbaBox[id]&&(!q1Needed()||q1Cache[id]))return nbaBox[id];
     const g=(await jget(NBA+'liveData/boxscore/boxscore_'+encodeURIComponent(id)+'.json')).game,map={};
+    await addQ1Nba(g,id);
     nbaTeam[id]={h:g?.homeTeam?.statistics||null,a:g?.awayTeam?.statistics||null};
     for(const [side,team] of [['h',g?.homeTeam],['a',g?.awayTeam]])for(const p of team?.players||[]){
       const full=p.name||[p.firstName,p.familyName].filter(Boolean).join(' ');if(!full)continue;
@@ -1967,21 +2007,23 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
     if(!out.length)throw new Error('nenhum jogo encerrado encontrado');
     out.sort(sortDate);eg=out;egAt=Date.now();return eg;
   }
+  const espnQ1={};
   async function loadEspnBox(g){
-    if(espnBox[g.id])return espnBox[g.id];
+    const q1=q1Needed();if(espnBox[g.id]&&(!q1||espnQ1[g.id]))return espnBox[g.id];
     const s=await jget(ESPN+'summary?event='+g.id),map={};
+    addQ1Espn(s);espnQ1[g.id]=true;
     for(const team of s.boxscore?.players||[]){
       const ab=team.team?.abbreviation,side=(E2N[ab]||ab)===g.h?'h':'a';
       for(const st of team.statistics||[]){
         const labels=st.labels||st.names||[];
         for(const p of st.athletes||[]){
           const nm=p.athlete?.displayName;if(!nm||!(p.stats||[]).length)continue;
-          const row={};labels.forEach((l,i)=>row[l]=p.stats[i]);
+          const row={...p.q1};labels.forEach((l,i)=>row[l]=p.stats[i]);
           const madeAtt=x=>{const m=String(x??'').match(/^\s*(\d+)\s*-\s*(\d+)/);return m?[+m[1],+m[2]]:null};
           const ft=madeAtt(row.FT);if(ft){row.FTM=ft[0];row.FTA=ft[1]}
           const tp=madeAtt(row['3PT']);if(tp)row['3PA']=tp[1];
           const fg=madeAtt(row.FG),two=madeAtt(row['2PT']);
-          if(fg)row.FGM=fg[0];
+          if(fg){row.FGM=fg[0];row.FGA=fg[1]}
           if(two){row['2PM']=two[0];row['2PA']=two[1]}
           else if(fg&&tp){row['2PM']=fg[0]-tp[0];row['2PA']=fg[1]-tp[1]}
           map[norm(nm)]={side,row,played:parseFloat(row.MIN)!==0};
