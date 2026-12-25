@@ -2531,5 +2531,52 @@ h2.dobra.fechada::before{content:'▸'}
   });
 })();
 </script>
+<style>
+#neve{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999}
+#neve span{position:absolute;top:-5vh;color:#fff;text-shadow:0 0 3px #5b87b8;animation:cair linear infinite}
+@keyframes cair{to{transform:translate(var(--dx),112vh) rotate(360deg)}}
+</style>
+<script>
+/* Neve de Natal: só em 24/12 e 25/12 (data do aparelho) */
+(function(){
+  let semNeve=false;
+  function gorro(mostrar){
+    const h=document.querySelector('h1');let g=$('gorro');
+    if(!mostrar){if(g)g.remove();return}
+    if(g||!h)return;
+    const t=[...h.childNodes].find(n=>n.nodeType===3&&n.textContent.includes('R'));if(!t)return;
+    const resto=t.splitText(t.textContent.indexOf('R'));resto.splitText(1);
+    const r=el('span');r.style.cssText='position:relative;display:inline-block';resto.before(r);r.append(resto);
+    g=document.createElement('span');g.id='gorro';g.setAttribute('aria-hidden','true');
+    g.style.cssText='position:absolute;left:-.22em;top:-.14em;width:.72em;line-height:0;transform:rotate(-14deg);pointer-events:none';
+    g.innerHTML='<svg viewBox="0 0 64 48" width="100%"><path d="M8 38C12 16 30 4 46 10c8 3 12 12 12 22l-8-8c-2 6-2 10 0 14z" fill="#c8102e"/><rect x="4" y="34" width="50" height="11" rx="5.5" fill="#fff" stroke="#c9d1de"/><circle cx="57" cy="33" r="6" fill="#fff" stroke="#c9d1de"/></svg>';
+    r.append(g);
+  }
+  function neve(){
+    const d=new Date(),natal=d.getMonth()===11&&(d.getDate()===24||d.getDate()===25),atual=$('neve');
+    gorro(natal);
+    let bt=$('nevebt');
+    if(!natal){if(atual)atual.remove();if(bt)bt.remove();return}
+    let off=false;try{off=localStorage.getItem('radarnba.semneve')==='1'}catch(e){}
+    if(!bt){
+      bt=el('button');bt.type='button';bt.id='nevebt';
+      bt.onclick=()=>{const tirar=!!$('neve');try{localStorage.setItem('radarnba.semneve',tirar?'1':'0')}catch(e){}semNeve=tirar;if(tirar)$('neve').remove();neve()};
+      $('notifbtn').parentElement.append(bt);
+      semNeve=off;
+    }
+    bt.textContent=semNeve?'❄ Ligar neve':'❄ Remover neve';
+    if(semNeve||atual)return;
+    const box=el('div');box.id='neve';box.setAttribute('aria-hidden','true');
+    const qtd=window.innerWidth<700?25:55;
+    for(let i=0;i<qtd;i++){
+      const f=el('span','','❄'),dur=8+Math.random()*10;
+      f.style.cssText='left:'+Math.random()*100+'%;font-size:'+(8+Math.random()*14)+'px;opacity:'+(.4+Math.random()*.6)+';animation-duration:'+dur+'s;animation-delay:-'+Math.random()*dur+'s;--dx:'+(Math.random()*120-60)+'px';
+      box.append(f);
+    }
+    document.body.append(box);
+  }
+  neve();setInterval(neve,60000);
+})();
+</script>
 </body>
 </html>
