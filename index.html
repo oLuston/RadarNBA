@@ -2712,10 +2712,12 @@ h2.dobra.fechada::before{content:'▸'}
 })();
 </script>
 <style>
-#novidades{margin:12px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:none}
-#novidades summary{cursor:pointer;font-weight:700}
-#novidades ul{margin:8px 0 0;padding-left:20px;max-height:320px;overflow-y:auto}
-#novidades li{margin:4px 0}
+#novidades{width:min(420px,92vw);box-sizing:border-box;padding:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+#novidades::backdrop{background:rgba(0,0,0,.65)}
+#novidades h3{margin:0;font-size:1.2rem}
+#novidades ul{margin:10px 0 14px;padding-left:20px;max-height:55vh;overflow-y:auto}
+#novidades li{margin:5px 0}
+#novidades button{width:100%}
 </style>
 <script>
 /* NOVIDADES DO SITE
@@ -2735,11 +2737,13 @@ h2.dobra.fechada::before{content:'▸'}
     ['Dezembro','Pesquisa de jogador com gráfico dos últimos jogos.'],
     ['Dezembro','Grades de cards ajustadas para o celular.']
   ];
-  const card=el('details');card.id='novidades';
+  const card=el('dialog');card.id='novidades';card.setAttribute('aria-label','Novidades do site');
   const lista=el('ul');
   NOVIDADES.forEach(([data,texto])=>{const li=el('li');li.append(el('b','',data+': '),document.createTextNode(texto));lista.append(li)});
-  card.append(el('summary','','📢 Novidades do site'),lista);
-  ($('t-meta')||$('s').closest('form')).before(card);
+  const ok=el('button','main','Entendi');ok.type='button';ok.onclick=()=>card.close();
+  card.append(el('h3','','📢 Novidades do site'),lista,ok);
+  document.body.append(card);
+  card.showModal();
 })();
 </script>
 </body>
