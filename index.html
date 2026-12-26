@@ -147,9 +147,9 @@ article{border-left:6px solid var(--ball)}
 .prog{height:22px}
 .live.busted{border-color:#d12d2d}.live.busted .bignum b{color:#d12d2d}
 .fill.bust{background:#d12d2d}.hitmark.bad{color:#d12d2d}
-.viewbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:20px;margin-bottom:4px;font-weight:600}
+.viewbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:20px;margin-bottom:4px;font-weight:600}
 .viewbar small{color:var(--mute);font-weight:400}
-#vb,#ob{display:inline-flex}#vb button,#ob button{border-radius:0;padding:6px 16px;margin-left:-1px}
+#vb,#ob{display:inline-flex}#vb button,#ob button{border-radius:0;padding:6px 14px;margin-left:-1px}
 #vb button:first-child,#ob button:first-child{border-radius:6px 0 0 6px;margin-left:0}#vb button:last-child,#ob button:last-child{border-radius:0 6px 6px 0}
 #vb button[hidden]{display:none}#vb:has([data-c="4"][hidden]) [data-c="3"]{border-radius:0 6px 6px 0}
 #vb button.on,#ob button.on{background:var(--ball);border-color:var(--ball);color:#fff}
@@ -2657,7 +2657,7 @@ h2.dobra.fechada::before{content:'▸'}
 })();
 </script>
 <style>
-#levar{margin:8px 0}
+#levar{margin:0;padding-left:10px;padding-right:10px;white-space:nowrap}
 #levdlg{max-width:min(340px,92vw);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:16px}
 #levqr{background:#fff;padding:12px;width:max-content;margin:8px auto}
 #levqr:empty{display:none}
@@ -2692,8 +2692,8 @@ h2.dobra.fechada::before{content:'▸'}
     if(confirm('Importar '+novas.length+' meta(s) para este aparelho? As que já existem continuam.')){data.push(...novas);save();update()}
     return true;
   }
-  const botao=el('button','','📲 Levar metas para o celular');botao.type='button';botao.id='levar';
-  document.querySelector('.viewbar').before(botao);
+  const botao=el('button','','📲 Transferir metas');botao.type='button';botao.id='levar';botao.title='Levar metas para o celular';botao.setAttribute('aria-label',botao.title);
+  $('ob').after(botao);
   botao.onclick=()=>{
     const link=location.href.split('#')[0]+'#metas='+empacota();
     $('levlink').value=data.length?link:'';$('levqr').textContent='';$('levcola').value='';
