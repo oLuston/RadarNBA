@@ -2711,5 +2711,36 @@ h2.dobra.fechada::before{content:'▸'}
   window.addEventListener('hashchange',doEndereco);doEndereco();
 })();
 </script>
+<style>
+#novidades{margin:12px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:none}
+#novidades summary{cursor:pointer;font-weight:700}
+#novidades ul{margin:8px 0 0;padding-left:20px;max-height:320px;overflow-y:auto}
+#novidades li{margin:4px 0}
+</style>
+<script>
+/* NOVIDADES DO SITE
+   Toda função nova deve ganhar uma linha NO TOPO desta lista: ['data','o que mudou'].
+   Não citar os segredos do site. */
+(function(){
+  const NOVIDADES=[
+    ['26/12','Card de novidades.'],
+    ['26/12','Fotos corrigidas no menu de Favoritos.'],
+    ['Dezembro','Levar metas entre celular e computador por link ou QR code.'],
+    ['Dezembro','Estatísticas novas: arremessos convertidos, tentativas de arremesso e pontos, rebotes e assistências no 1º quarto.'],
+    ['Dezembro','Neve e gorro de Natal em 24 e 25/12.'],
+    ['Dezembro','Seções que podem ser recolhidas.'],
+    ['Dezembro','Listas de jogadores fora e questionáveis, por time.'],
+    ['Dezembro','Tema com as cores do seu time favorito.'],
+    ['Dezembro','Notificações de jogadores e time favoritos, e metas divididas em grupos no celular.'],
+    ['Dezembro','Pesquisa de jogador com gráfico dos últimos jogos.'],
+    ['Dezembro','Grades de cards ajustadas para o celular.']
+  ];
+  const card=el('details');card.id='novidades';
+  const lista=el('ul');
+  NOVIDADES.forEach(([data,texto])=>{const li=el('li');li.append(el('b','',data+': '),document.createTextNode(texto));lista.append(li)});
+  card.append(el('summary','','📢 Novidades do site'),lista);
+  ($('t-meta')||$('s').closest('form')).before(card);
+})();
+</script>
 </body>
 </html>
