@@ -2694,6 +2694,13 @@ h2.dobra.fechada::before{content:'▸'}
   }
   const botao=el('button','','📲 Transferir metas');botao.type='button';botao.id='levar';botao.title='Levar metas para o celular';botao.setAttribute('aria-label',botao.title);
   $('ob').after(botao);
+  const limpar=el('button','','🗑 Remover todas');limpar.type='button';limpar.id='limpar';
+  botao.after(limpar);
+  limpar.onclick=()=>{
+    if(!data.length){alert('Não há metas para remover.');return}
+    if(!confirm('Remover todas as '+data.length+' meta(s) deste aparelho? Não dá para desfazer.'))return;
+    data.length=0;save();update();
+  };
   botao.onclick=()=>{
     const link=location.href.split('#')[0]+'#metas='+empacota();
     $('levlink').value=data.length?link:'';$('levqr').textContent='';$('levcola').value='';
@@ -2725,6 +2732,7 @@ h2.dobra.fechada::before{content:'▸'}
    Não citar os segredos do site. */
 (function(){
   const NOVIDADES=[
+    ['26/12','Botão para remover todas as metas de uma vez.'],
     ['26/12','Card de novidades.'],
     ['26/12','Fotos corrigidas no menu de Favoritos.'],
     ['Dezembro','Levar metas entre celular e computador por link ou QR code.'],
