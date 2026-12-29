@@ -426,6 +426,11 @@ h2.dobra.fechada::before{content:'▸'}
 #novidades ul{margin:10px 0 14px;padding-left:20px;max-height:55vh;overflow-y:auto}
 #novidades li{margin:5px 0}
 #novidades button{width:100%}
+.acerto{margin:6px 0;font-weight:700;font-size:.9rem}
+@media (max-width:600px){
+  #list:is(.g2,.g3) .acerto{font-size:.65rem;text-align:center}
+  #list:is(.g2,.g3) .live:not(.on) .liveinfo p.prox{display:block;font-size:.6rem}
+}
 </style>
 </head>
 <body>
@@ -1259,7 +1264,8 @@ function render(){
       if(lv.detail){sc.append(document.createTextNode(' · '));const em=el('em','',lv.detail);sc.append(em)}
       info.append(sc);
     }
-    info.append(el('p','',lv?(lv.shortName||lv.game):'O jogo ainda não começou ou o jogador não entrou.'));
+    const prox=!lv&&textoProximo(extractAb(t.p));
+    info.append(el('p',prox?'prox':'',lv?(lv.shortName||lv.game):prox||'O jogo ainda não começou ou o jogador não entrou.'));
     if(lv&&lv.live){
       const onCourt=lv.active===true,onBench=lv.active===false;
       const c=el('span','court'+(onCourt?' on':onBench?' bench':' out'),onCourt?'● EM QUADRA':onBench?'○ NO BANCO':'Situação indisponível');
@@ -1285,6 +1291,11 @@ function render(){
     bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',Math.round(pct));bar.setAttribute('aria-label','Progresso da meta de '+t.p);
     bar.append(fill);a.append(bar,el('p','progtxt',under?(busted?'Passou do limite':'Usou '+Math.round(pct)+'% do limite'):Math.round(pct)+'% da meta'));
     if(n){
+      const dez=t.v.slice(-10).map(x=>typeof x==='number'?x:x.v);
+      if(dez.length){
+        const ok=dez.filter(v=>under?v<t.g:v>=t.g).length,media=dez.reduce((x,y)=>x+y,0)/dez.length;
+        a.append(el('p','acerto',(under?'Ficou abaixo':'Bateu')+(dez.length>1?' em '+ok+' dos últimos '+dez.length+' jogos':' em '+ok+' de 1 jogo')+' · média '+media.toLocaleString('pt-BR',{maximumFractionDigits:1})));
+      }
       const last=t.v.slice(-15),vals=last.map(x=>typeof x==='number'?x:x.v),max=Math.max(t.g,...vals),c=el('div','chart'),CH=150,MINH=46,hpx=q=>MINH+Math.max(0,q)/max*(CH-MINH);
       c.setAttribute('role','img');c.setAttribute('aria-label','Últimos jogos: '+vals.map(fmt).join(', '));
       last.forEach(x=>{
@@ -1309,6 +1320,27 @@ function render(){
 }
 
 const ESPN_SCOREBOARD='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+/* Próximo jogo de cada time (próximos 7 dias), no horário de Brasília */
+let proximos=[];
+async function buscaProximos(){
+  try{
+    const dia=d=>d.toISOString().slice(0,10).replace(/-/g,''),hoje=new Date(Date.now()-864e5),fim=new Date(Date.now()+7*864e5);
+    const r=await withTimeout(ESPN_SCOREBOARD+'?limit=200&dates='+dia(hoje)+'-'+dia(fim),{cache:'no-store'});
+    if(!r.ok)return;
+    proximos=((await r.json()).events||[]).filter(g=>g.status?.type?.state==='pre').sort((a,b)=>new Date(a.date)-new Date(b.date));
+    render();
+  }catch(e){}
+}
+function textoProximo(ab){
+  if(!ab)return '';
+  for(const g of proximos){
+    const cs=g.competitions?.[0]?.competitors||[],eu=cs.find(c=>toTri(c.team?.abbreviation)===toTri(ab));
+    if(!eu||g.status?.type?.state!=='pre')continue;
+    const rival=cs.find(c=>c!==eu),f={timeZone:'America/Sao_Paulo'},d=new Date(g.date);
+    return 'Próximo jogo: '+(eu.homeAway==='home'?'vs ':'@ ')+(toTri(rival?.team?.abbreviation)||'?')+' · '+d.toLocaleDateString('pt-BR',{...f,weekday:'short',day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{...f,hour:'2-digit',minute:'2-digit'})+' (Brasília)';
+  }
+  return '';
+}
 const NBA_LIVE='https://cdn.nba.com/static/json/liveData/';
 const COLS={'Pontos':['PTS'],'Rebotes':['REB'],'Assistências':['AST'],'Pontos + rebotes':['PTS','REB'],'Pontos + assistências':['PTS','AST'],'Rebotes + assistências':['REB','AST'],'Pontos + rebotes + assistências':['PTS','REB','AST'],'Cestas de 3':['3PT'],'Roubos de bola':['STL'],'Tocos':['BLK'],'Roubos + tocos':['STL','BLK'],'Erros (turnovers)':['TO'],'Minutos':['MIN'],'Tentativas de lance livre':['FTA'],'Lance livres convertidos':['FTM'],'Tentativas de bolas de 3':['3PA'],'Tentativas de bolas de 2':['2PA'],'Bolas de 2':['2PM'],'Arremessos convertidos':['FGM'],'Tentativas de arremesso':['FGA'],'Pontos 1º quarto':['PTS1'],'Rebotes 1º quarto':['REB1'],'Assistências 1º quarto':['AST1'],'Pontos 2º quarto':['PTS2'],'Rebotes 2º quarto':['REB2'],'Assistências 2º quarto':['AST2'],'Pontos 3º quarto':['PTS3'],'Rebotes 3º quarto':['REB3'],'Assistências 3º quarto':['AST3'],'Pontos 4º quarto':['PTS4'],'Rebotes 4º quarto':['REB4'],'Assistências 4º quarto':['AST4']};
 const norm=x=>String(x||'').replace(/\s*\([A-Z]+\)\s*$/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').trim();
@@ -1959,6 +1991,7 @@ document.addEventListener('click',e=>{
 if(window.matchMedia){try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{try{if(!localStorage.getItem(THEME_KEY))applyTheme(currentTheme())}catch(e){}})}catch(e){}}
 let gsecN=0;$('gsec').onclick=()=>{if(++gsecN===5)document.querySelectorAll('#vb button[hidden]').forEach(b=>b.hidden=false)};
 applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaPhotos();renderFavDrawer();updateInjuries();setInterval(updateInjuries,120000);setInterval(ritmo(update),5000);
+buscaProximos();setInterval(buscaProximos,1800000);
 /* Economia: 5 s com jogo em andamento ou perto de começar; 1 min fora disso */
 function jogoPerto(){
   return Object.values(now).some(x=>x&&x.live)||lastEspnEvents.some(g=>{
@@ -2720,6 +2753,7 @@ function ritmo(fn){
    Não citar os segredos do site. */
 (function(){
   const NOVIDADES=[
+    ['29/12','Os cards mostram a taxa de acerto nos últimos 10 jogos e o próximo jogo do jogador.'],
     ['29/12','Estatísticas por quarto: agora só o 1º quarto pode ser escolhido.'],
     ['29/12','Menos consumo de internet e bateria fora dos jogos, e nome e ícone próprios na Tela de Início.'],
     ['29/12','As novidades agora aparecem só quando há algo novo, e o site avisa quando o lance a lance está indisponível.'],
