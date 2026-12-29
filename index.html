@@ -83,6 +83,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system
 main{max-width:1180px;margin:auto;padding:24px 16px}
 h1,h2,.num{font-family:"Barlow Condensed",Impact,sans-serif;margin:0}
 h1{font-size:3rem;line-height:1;border-bottom:4px solid var(--ball);padding-bottom:8px}
+.logo{display:block;width:min(100%,360px);height:auto}
+:root[data-theme="light"] .logo{background:#0c182c;border-radius:10px}
 h2{font-size:1.7rem;line-height:1.1}
 p{color:var(--mute)}
 form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
@@ -436,7 +438,7 @@ h2.dobra.fechada::before{content:'▸'}
 <body>
 <main>
 <div class="topbar">
-  <h1>Radar NBA</h1>
+  <h1 aria-label="Radar NBA"><svg class="logo" viewBox="0 0 470 112" aria-hidden="true"><circle cx="60" cy="56" r="34" fill="#ff7a2f"/><path d="M26 56h68M60 22v68M37 31c16 14 16 36 0 50M83 31c-16 14-16 36 0 50" stroke="#0c182c" stroke-width="3.5" fill="none"/><path d="M92 25A45 45 0 0 1 92 88" stroke="#ff7a2f" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"/><path d="M99 17A56 56 0 0 1 99 95" stroke="#ff7a2f" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.55"/><text x="134" y="80" font-size="70" font-weight="800" font-family="'Barlow Condensed','Arial Narrow',Arial,sans-serif" fill="#ffffff" textLength="320" lengthAdjust="spacingAndGlyphs">RADAR <tspan fill="#3b76d6">N</tspan><tspan fill="#ffffff">B</tspan><tspan fill="#e0243f">A</tspan></text><g id="gorro" transform="translate(116 10) rotate(-14 26 20) scale(.8)" style="display:none"><path d="M8 38C12 16 30 4 46 10c8 3 12 12 12 22l-8-8c-2 6-2 10 0 14z" fill="#c8102e"/><rect x="4" y="34" width="50" height="11" rx="5.5" fill="#fff" stroke="#c9d1de"/><circle cx="57" cy="33" r="6" fill="#fff" stroke="#c9d1de"/></g></svg></h1>
   <div class="toggles">
     <details class="drawer" id="favDrawer">
       <summary>★ Favoritos</summary>
@@ -2630,16 +2632,8 @@ function ritmo(fn){
 (function(){
   let semNeve=false;
   function gorro(mostrar){
-    const h=document.querySelector('h1');let g=$('gorro');
-    if(!mostrar){if(g)g.remove();return}
-    if(g||!h)return;
-    const t=[...h.childNodes].find(n=>n.nodeType===3&&n.textContent.includes('R'));if(!t)return;
-    const resto=t.splitText(t.textContent.indexOf('R'));resto.splitText(1);
-    const r=el('span');r.style.cssText='position:relative;display:inline-block';resto.before(r);r.append(resto);
-    g=document.createElement('span');g.id='gorro';g.setAttribute('aria-hidden','true');
-    g.style.cssText='position:absolute;left:-.22em;top:-.14em;width:.72em;line-height:0;transform:rotate(-14deg);pointer-events:none';
-    g.innerHTML='<svg viewBox="0 0 64 48" width="100%"><path d="M8 38C12 16 30 4 46 10c8 3 12 12 12 22l-8-8c-2 6-2 10 0 14z" fill="#c8102e"/><rect x="4" y="34" width="50" height="11" rx="5.5" fill="#fff" stroke="#c9d1de"/><circle cx="57" cy="33" r="6" fill="#fff" stroke="#c9d1de"/></svg>';
-    r.append(g);
+    const g=$('gorro'); /* já desenhado na logo, sobre o "R" */
+    if(g)g.style.display=mostrar?'':'none';
   }
   function neve(){
     const d=new Date(),natal=d.getMonth()===11&&(d.getDate()===24||d.getDate()===25),atual=$('neve');
@@ -2757,6 +2751,7 @@ function ritmo(fn){
    Não citar os segredos do site. */
 (function(){
   const NOVIDADES=[
+    ['29/12','Nova logo do site.'],
     ['29/12','Os cards mostram a taxa de acerto nos últimos 10 jogos e o próximo jogo do jogador.'],
     ['29/12','Estatísticas por quarto: agora só o 1º quarto pode ser escolhido.'],
     ['29/12','Menos consumo de internet e bateria fora dos jogos, e nome e ícone próprios na Tela de Início.'],
