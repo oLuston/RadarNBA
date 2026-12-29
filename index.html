@@ -1323,13 +1323,17 @@ const ESPN_SCOREBOARD='https://site.api.espn.com/apis/site/v2/sports/basketball/
 /* Próximo jogo de cada time (próximos 7 dias), no horário de Brasília */
 let proximos=[];
 async function buscaProximos(){
-  try{
-    const dia=d=>d.toISOString().slice(0,10).replace(/-/g,''),hoje=new Date(Date.now()-864e5),fim=new Date(Date.now()+7*864e5);
-    const r=await withTimeout(ESPN_SCOREBOARD+'?limit=200&dates='+dia(hoje)+'-'+dia(fim),{cache:'no-store'});
-    if(!r.ok)return;
-    proximos=((await r.json()).events||[]).filter(g=>g.status?.type?.state==='pre').sort((a,b)=>new Date(a.date)-new Date(b.date));
-    render();
-  }catch(e){}
+  /* um pedido por dia, no mesmo formato dos "Jogos do dia": de ontem até 7 dias à frente */
+  const dias=Array.from({length:9},(_,i)=>new Date(Date.now()+(i-1)*864e5).toISOString().slice(0,10).replace(/-/g,''));
+  const res=await Promise.allSettled(dias.map(async d=>{
+    const r=await withTimeout(ESPN_SCOREBOARD+'?dates='+d,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return (await r.json()).events||[];
+  }));
+  const jogos=res.flatMap(x=>x.status==='fulfilled'?x.value:[]).filter(g=>g.status?.type?.state==='pre');
+  if(!jogos.length){console.warn('Próximos jogos indisponíveis');setTimeout(buscaProximos,60000);return}
+  proximos=jogos.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  render();
 }
 function textoProximo(ab){
   if(!ab)return '';
