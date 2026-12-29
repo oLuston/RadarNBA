@@ -324,6 +324,108 @@ article.bump .bignum b{animation:numFlash .55s ease}
 .fav-list .fav-rm{margin-left:auto;font-size:.8rem;opacity:.7;padding:2px 6px}
 .fav-sec{font:700 .85rem "Barlow Condensed",Impact,sans-serif;color:var(--mute);letter-spacing:.06em;margin:8px 0 4px}
 
+/* Pesquisa de jogador na margem esquerda em telas largas */
+@media (min-width:1650px){
+  #busca{position:absolute;top:16px;left:12px;width:calc((100% - 1180px) / 2 - 12px);box-sizing:border-box}
+  #busca h2{margin:0 0 10px;font-size:1.4rem}
+  #sf{flex-direction:column;align-items:stretch}
+  #sf label{flex:none}
+  #sf :is(input,select){width:100%;box-sizing:border-box;min-width:0}
+  #sres article{padding:10px}
+  #sres .chart{gap:2px}
+  #sres .bnum{font-size:.7rem}
+  #sres .bar{min-width:0}
+  #sres .bar .team-logo.bl{width:100%}
+  #list.g4,#list.g5{--w:calc(50vw + 574px - 28px);margin-left:0}
+}
+/* Só no celular: a pesquisa fica recolhida em um botão */
+#stog{display:none}
+@media (max-width:700px){
+  #stog,#notifbtn{display:inline-block;font-size:.82rem;padding-left:9px;padding-right:9px}
+  #busca:not(.aberta){display:none}
+}
+#lesoes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+#fora,#quest{max-height:420px;overflow-y:auto}
+#lesoes h4{display:flex;align-items:center;gap:6px;margin:12px 0 4px}
+#lesoes ul{margin:0;padding:0;list-style:none}
+#lesoes li{display:flex;align-items:center;gap:8px;padding:3px 0}
+#lesoes li small{display:block;opacity:.7}
+.theme-opt[hidden]{display:none}
+:root[data-destaque-claro] :is(button.main,#vb button.on,#ob button.on,.goalbadge,.goalbadge *){color:#111}
+/* Celular: 2x2 e 3x3 com cards compactos, sem sobreposição */
+@media (max-width:600px){
+  #list:not(.g2,.g3) article{min-width:0;overflow-wrap:anywhere}
+  #list:not(.g2,.g3) :is(header,.card-id){flex-wrap:wrap;min-width:0}
+  #list:not(.g2,.g3) .card-id>div{flex:1 1 0;min-width:0}
+  #list:not(.g2,.g3){grid-template-columns:minmax(0,1fr)}
+  /* fotos menores nos cards do celular */
+  #list:not(.g2,.g3) .card-id>:first-child{width:56px;height:56px;min-width:56px;flex:0 0 56px;font-size:1.1rem}
+  #list .card-id>:first-child img:not(.team-logo){width:100%;height:100%;object-fit:cover;object-position:top}
+  #list.g2{--cols:2}#list.g3{--cols:3}
+  #list:is(.g2,.g3){gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+  #list:is(.g2,.g3) article{padding:6px 5px;min-width:0;overflow-wrap:anywhere}
+  #list:is(.g2,.g3) article *{min-width:0;max-width:100%}
+  #list:is(.g2,.g3) :is(header,.card-id,.cardacts){flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap;flex:none}
+  #list:is(.g2,.g3) .card-id{align-items:center;text-align:center}
+  #list:is(.g2,.g3) .card-id>:first-child{width:40px;height:40px;flex:none;font-size:.85rem}
+  #list:is(.g2,.g3) h2{font-size:.9rem;margin:0;line-height:1.15}
+  #list:is(.g2,.g3) header p{font-size:.72rem}
+  #list:is(.g2,.g3) .cardacts button{font-size:.66rem;padding:4px 2px;white-space:normal}
+  #list:is(.g2,.g3) .goalbadge{padding:2px 4px;text-align:center}
+  #list:is(.g2,.g3) .goalbadge b{font-size:1rem}
+  #list:is(.g2,.g3) .live{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5px 3px;margin:6px 0;gap:4px}
+  #list:is(.g2,.g3) .liveinfo{font-size:.68rem;flex:none}
+  #list:is(.g2,.g3) .bignum b{font-size:1.8rem}
+  #list:is(.g2,.g3) .bignum span{font-size:.85rem}
+  #list:is(.g2,.g3) .ddstats{display:flex;flex-direction:column;gap:3px;align-self:stretch}
+  #list:is(.g2,.g3) .dd{padding:2px}
+  #list:is(.g2,.g3) .dd b{font-size:1rem}
+  #list:is(.g2,.g3) .chart{gap:2px}
+  #list:is(.g2,.g3) .bnum{font-size:.6rem}
+  /* menos barras para os números caberem: 8 no 2x2 e 5 no 3x3 */
+  #list.g2 .chart .bar:nth-last-child(n+10){display:none}
+  #list.g3 .chart .bar:nth-last-child(n+7){display:none}
+  /* mais baixos: botões em ícone, PTS/REB/AST lado a lado, sem a frase de espera e gráfico menor */
+  #list:is(.g2,.g3) .cardacts{flex-direction:row;justify-content:center}
+  #list:is(.g2,.g3) .cardacts button{font-size:0;flex:1;padding:3px 0}
+  #list:is(.g2,.g3) .cardacts button::after{content:'🔔';font-size:.8rem}
+  #list:is(.g2,.g3) .cardacts button.muted::after{content:'🔕'}
+  #list:is(.g2,.g3) .cardacts button.del::after{content:'✕'}
+  #list:is(.g2,.g3) .live:not(.on) .liveinfo p{display:none}
+  #list:is(.g2,.g3) .liveinfo *{letter-spacing:0}
+  #list:is(.g2,.g3) .ddstats{flex-direction:row;gap:2px}
+  #list:is(.g2,.g3) .dd{flex:1;padding:1px 0;font-size:.6rem}
+  #list:is(.g2,.g3) .dd *{letter-spacing:0}
+  #list:is(.g2,.g3) .chart{zoom:.65}
+  #list:is(.g2,.g3) .bnum{font-size:.85rem}
+  #list.g3 .dd *{font-size:.55rem;white-space:nowrap;overflow-wrap:normal}
+  #list.g3 .dd b{font-size:.85rem}
+  #list.g3 .dd{border-width:1px}
+  #list.g3 .live{padding:4px 1px}
+  #list:is(.g2,.g3) .liveinfo :not(p){font-size:.65rem}
+  #list:is(.g2,.g3) header .starbtn{margin:0;padding:0;align-self:center}
+}
+.recolhido{display:none!important}
+h2.dobra{cursor:pointer;user-select:none}
+h2.dobra::before{content:'▾';display:inline-block;width:1em;font-size:.8em}
+h2.dobra.fechada::before{content:'▸'}
+#neve{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999}
+#neve span{position:absolute;top:-5vh;color:#fff;text-shadow:0 0 3px #5b87b8;animation:cair linear infinite}
+@keyframes cair{to{transform:translate(var(--dx),112vh) rotate(360deg)}}
+.avatar-wrap{touch-action:manipulation;user-select:none}
+.segredo{position:fixed;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:min(36vw,190px);pointer-events:none;z-index:10000;animation:segredo 2s ease forwards}
+@keyframes segredo{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.15)}30%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+#levar{margin:0;padding-left:10px;padding-right:10px;white-space:nowrap}
+#levdlg{max-width:min(340px,92vw);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:16px}
+#levqr{background:#fff;padding:12px;width:max-content;margin:8px auto}
+#levqr:empty{display:none}
+#levdlg input{width:100%;box-sizing:border-box;margin:4px 0 8px}
+#novidades{width:min(420px,92vw);box-sizing:border-box;padding:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+#novidades::backdrop{background:rgba(0,0,0,.65)}
+#novidades h3{margin:0;font-size:1.2rem}
+#novidades ul{margin:10px 0 14px;padding-left:20px;max-height:55vh;overflow-y:auto}
+#novidades li{margin:5px 0}
+#novidades button{width:100%}
 </style>
 </head>
 <body>
@@ -384,30 +486,6 @@ article.bump .bignum b{animation:numFlash .55s ease}
 </form>
 <div id="chips" aria-label="Jogadores selecionados"></div>
 <p id="rs" role="status">Carregando os nomes dos jogadores…</p>
-<style>
-/* Pesquisa de jogador na margem esquerda em telas largas */
-@media (min-width:1650px){
-  #busca{position:absolute;top:16px;left:12px;width:calc((100% - 1180px) / 2 - 12px);box-sizing:border-box}
-  #busca h2{margin:0 0 10px;font-size:1.4rem}
-  #sf{flex-direction:column;align-items:stretch}
-  #sf label{flex:none}
-  #sf :is(input,select){width:100%;box-sizing:border-box;min-width:0}
-  #sres article{padding:10px}
-  #sres .chart{gap:2px}
-  #sres .bnum{font-size:.7rem}
-  #sres .bar{min-width:0}
-  #sres .bar .team-logo.bl{width:100%}
-  #list.g4,#list.g5{--w:calc(50vw + 574px - 28px);margin-left:0}
-}
-</style>
-<style>
-/* Só no celular: a pesquisa fica recolhida em um botão */
-#stog{display:none}
-@media (max-width:700px){
-  #stog,#notifbtn{display:inline-block;font-size:.82rem;padding-left:9px;padding-right:9px}
-  #busca:not(.aberta){display:none}
-}
-</style>
 <section id="busca" aria-labelledby="buscat">
 <button type="button" id="stog" aria-expanded="false" aria-label="Pesquisar jogador">Buscar ▾</button>
 <h2 id="buscat">Pesquisar jogador</h2>
@@ -443,73 +521,6 @@ article.bump .bignum b{animation:numFlash .55s ease}
 <p id="status" role="status">Buscando jogos…</p>
 <p id="livestatus" class="livestatus" role="status"></p>
 <details id="all" open><summary>Lista de jogadores da NBA</summary><span id="n"></span> <input id="q" placeholder="Filtrar por jogador ou time" aria-label="Filtrar por jogador ou time"><ul id="roster"></ul></details>
-<style>
-#lesoes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
-#fora,#quest{max-height:420px;overflow-y:auto}
-#lesoes h4{display:flex;align-items:center;gap:6px;margin:12px 0 4px}
-#lesoes ul{margin:0;padding:0;list-style:none}
-#lesoes li{display:flex;align-items:center;gap:8px;padding:3px 0}
-#lesoes li small{display:block;opacity:.7}
-</style>
-<style>
-.theme-opt[hidden]{display:none}
-:root[data-destaque-claro] :is(button.main,#vb button.on,#ob button.on,.goalbadge,.goalbadge *){color:#111}
-</style>
-<style>
-/* Celular: 2x2 e 3x3 com cards compactos, sem sobreposição */
-@media (max-width:600px){
-  #list:not(.g2,.g3) article{min-width:0;overflow-wrap:anywhere}
-  #list:not(.g2,.g3) :is(header,.card-id){flex-wrap:wrap;min-width:0}
-  #list:not(.g2,.g3) .card-id>div{flex:1 1 0;min-width:0}
-  #list:not(.g2,.g3){grid-template-columns:minmax(0,1fr)}
-  /* fotos menores nos cards do celular */
-  #list:not(.g2,.g3) .card-id>:first-child{width:56px;height:56px;min-width:56px;flex:0 0 56px;font-size:1.1rem}
-  #list .card-id>:first-child img:not(.team-logo){width:100%;height:100%;object-fit:cover;object-position:top}
-  #list.g2{--cols:2}#list.g3{--cols:3}
-  #list:is(.g2,.g3){gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
-  #list:is(.g2,.g3) article{padding:6px 5px;min-width:0;overflow-wrap:anywhere}
-  #list:is(.g2,.g3) article *{min-width:0;max-width:100%}
-  #list:is(.g2,.g3) :is(header,.card-id,.cardacts){flex-direction:column;align-items:stretch;gap:4px;flex-wrap:nowrap;flex:none}
-  #list:is(.g2,.g3) .card-id{align-items:center;text-align:center}
-  #list:is(.g2,.g3) .card-id>:first-child{width:40px;height:40px;flex:none;font-size:.85rem}
-  #list:is(.g2,.g3) h2{font-size:.9rem;margin:0;line-height:1.15}
-  #list:is(.g2,.g3) header p{font-size:.72rem}
-  #list:is(.g2,.g3) .cardacts button{font-size:.66rem;padding:4px 2px;white-space:normal}
-  #list:is(.g2,.g3) .goalbadge{padding:2px 4px;text-align:center}
-  #list:is(.g2,.g3) .goalbadge b{font-size:1rem}
-  #list:is(.g2,.g3) .live{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5px 3px;margin:6px 0;gap:4px}
-  #list:is(.g2,.g3) .liveinfo{font-size:.68rem;flex:none}
-  #list:is(.g2,.g3) .bignum b{font-size:1.8rem}
-  #list:is(.g2,.g3) .bignum span{font-size:.85rem}
-  #list:is(.g2,.g3) .ddstats{display:flex;flex-direction:column;gap:3px;align-self:stretch}
-  #list:is(.g2,.g3) .dd{padding:2px}
-  #list:is(.g2,.g3) .dd b{font-size:1rem}
-  #list:is(.g2,.g3) .chart{gap:2px}
-  #list:is(.g2,.g3) .bnum{font-size:.6rem}
-  /* menos barras para os números caberem: 8 no 2x2 e 5 no 3x3 */
-  #list.g2 .chart .bar:nth-last-child(n+10){display:none}
-  #list.g3 .chart .bar:nth-last-child(n+7){display:none}
-  /* mais baixos: botões em ícone, PTS/REB/AST lado a lado, sem a frase de espera e gráfico menor */
-  #list:is(.g2,.g3) .cardacts{flex-direction:row;justify-content:center}
-  #list:is(.g2,.g3) .cardacts button{font-size:0;flex:1;padding:3px 0}
-  #list:is(.g2,.g3) .cardacts button::after{content:'🔔';font-size:.8rem}
-  #list:is(.g2,.g3) .cardacts button.muted::after{content:'🔕'}
-  #list:is(.g2,.g3) .cardacts button.del::after{content:'✕'}
-  #list:is(.g2,.g3) .live:not(.on) .liveinfo p{display:none}
-  #list:is(.g2,.g3) .liveinfo *{letter-spacing:0}
-  #list:is(.g2,.g3) .ddstats{flex-direction:row;gap:2px}
-  #list:is(.g2,.g3) .dd{flex:1;padding:1px 0;font-size:.6rem}
-  #list:is(.g2,.g3) .dd *{letter-spacing:0}
-  #list:is(.g2,.g3) .chart{zoom:.65}
-  #list:is(.g2,.g3) .bnum{font-size:.85rem}
-  #list.g3 .dd *{font-size:.55rem;white-space:nowrap;overflow-wrap:normal}
-  #list.g3 .dd b{font-size:.85rem}
-  #list.g3 .dd{border-width:1px}
-  #list.g3 .live{padding:4px 1px}
-  #list:is(.g2,.g3) .liveinfo :not(p){font-size:.65rem}
-  #list:is(.g2,.g3) header .starbtn{margin:0;padding:0;align-self:center}
-}
-</style>
 <section id="lesoes">
 <h2>Jogadores fora e questionáveis</h2>
 <p class="hint" id="lesnote">Carregando o relatório de lesões…</p>
@@ -1256,6 +1267,7 @@ function render(){
     }else if(lv&&!lv.live&&lv.active===false&&lv.dnp){
       info.append(el('span','court out','Não jogou'));
     }
+    if(t.s.includes('quarto')&&lv&&lv.row&&value(lv.row,t.s)==null)info.append(el('p','semlance','Lance a lance indisponível no momento.'));
     live.append(big,info);if(won)live.append(el('span','hitmark',under?'✓ ficou abaixo':'✓ meta batida'));if(busted)live.append(el('span','hitmark bad','✗ passou do limite'));
     {
       const ds=el('div','ddstats');
@@ -1298,7 +1310,7 @@ function render(){
 
 const ESPN_SCOREBOARD='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
 const NBA_LIVE='https://cdn.nba.com/static/json/liveData/';
-const COLS={'Pontos':['PTS'],'Rebotes':['REB'],'Assistências':['AST'],'Pontos + rebotes':['PTS','REB'],'Pontos + assistências':['PTS','AST'],'Rebotes + assistências':['REB','AST'],'Pontos + rebotes + assistências':['PTS','REB','AST'],'Cestas de 3':['3PT'],'Roubos de bola':['STL'],'Tocos':['BLK'],'Roubos + tocos':['STL','BLK'],'Erros (turnovers)':['TO'],'Minutos':['MIN'],'Tentativas de lance livre':['FTA'],'Lance livres convertidos':['FTM'],'Tentativas de bolas de 3':['3PA'],'Tentativas de bolas de 2':['2PA'],'Bolas de 2':['2PM'],'Arremessos convertidos':['FGM'],'Tentativas de arremesso':['FGA'],'Pontos 1º quarto':['PTS1'],'Rebotes 1º quarto':['REB1'],'Assistências 1º quarto':['AST1']};
+const COLS={'Pontos':['PTS'],'Rebotes':['REB'],'Assistências':['AST'],'Pontos + rebotes':['PTS','REB'],'Pontos + assistências':['PTS','AST'],'Rebotes + assistências':['REB','AST'],'Pontos + rebotes + assistências':['PTS','REB','AST'],'Cestas de 3':['3PT'],'Roubos de bola':['STL'],'Tocos':['BLK'],'Roubos + tocos':['STL','BLK'],'Erros (turnovers)':['TO'],'Minutos':['MIN'],'Tentativas de lance livre':['FTA'],'Lance livres convertidos':['FTM'],'Tentativas de bolas de 3':['3PA'],'Tentativas de bolas de 2':['2PA'],'Bolas de 2':['2PM'],'Arremessos convertidos':['FGM'],'Tentativas de arremesso':['FGA'],'Pontos 1º quarto':['PTS1'],'Rebotes 1º quarto':['REB1'],'Assistências 1º quarto':['AST1'],'Pontos 2º quarto':['PTS2'],'Rebotes 2º quarto':['REB2'],'Assistências 2º quarto':['AST2'],'Pontos 3º quarto':['PTS3'],'Rebotes 3º quarto':['REB3'],'Assistências 3º quarto':['AST3'],'Pontos 4º quarto':['PTS4'],'Rebotes 4º quarto':['REB4'],'Assistências 4º quarto':['AST4']};
 const norm=x=>String(x||'').replace(/\s*\([A-Z]+\)\s*$/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').trim();
 let now={},busy=false;const sumCache={};const prevLive={};
 
@@ -1319,8 +1331,9 @@ function parseIsoMinutes(val){
 
 /* 1º quarto: o boxscore só traz o total, então os números vêm do lance a lance */
 const q1Cache={};
-const q1Needed=()=>data.some(t=>t.s.includes('1º quarto'))||!!$('ss')?.value.includes('1º quarto');
-const q1Zero=()=>({PTS1:0,REB1:0,AST1:0});
+const q1Needed=()=>data.some(t=>t.s.includes('quarto'))||!!$('ss')?.value.includes('quarto');
+const Q_KEYS=[1,2,3,4].flatMap(q=>['PTS'+q,'REB'+q,'AST'+q]);
+const q1Zero=()=>Object.fromEntries(Q_KEYS.map(k=>[k,0]));
 async function addQ1Nba(box,id){
   if(!box||!q1Needed())return;
   let m=q1Cache[id];
@@ -1331,24 +1344,24 @@ async function addQ1Nba(box,id){
       const acts=(await r.json()).game?.actions||[];
       m={};const add=(pid,k,n)=>{if(pid)(m[pid]=m[pid]||q1Zero())[k]+=n};
       for(const a of acts){
-        if(a.period!==1)continue;
+        const q=a.period;if(!(q>=1&&q<=4))continue;
         const pts={'2pt':2,'3pt':3,freethrow:1}[a.actionType];
-        if(pts&&a.shotResult==='Made'){add(a.personId,'PTS1',pts);add(a.assistPersonId,'AST1',1)}
-        if(a.actionType==='rebound')add(a.personId,'REB1',1);
+        if(pts&&a.shotResult==='Made'){add(a.personId,'PTS'+q,pts);add(a.assistPersonId,'AST'+q,1)}
+        if(a.actionType==='rebound')add(a.personId,'REB'+q,1);
       }
-      if(acts.some(a=>a.period>1))q1Cache[id]=m; /* 1º quarto encerrado: não muda mais */
+      if(acts.some(a=>a.actionType==='game'&&a.subType==='end'))q1Cache[id]=m; /* jogo encerrado: não muda mais */
     }catch(e){return}
   }
   for(const t of [box.homeTeam,box.awayTeam])for(const p of t?.players||[])p.q1=m[p.personId]||q1Zero();
 }
 function addQ1Espn(sm){
   const m={},add=(x,k,n)=>{const id=x?.athlete?.id;if(id)(m[id]=m[id]||q1Zero())[k]+=n};
-  const q=(sm.plays||[]).filter(pl=>pl.period?.number===1);
+  const q=(sm.plays||[]).filter(pl=>pl.period?.number>=1&&pl.period.number<=4);
   if(!q.length)return;
   for(const pl of q){
-    const [a,b]=pl.participants||[];
-    if(pl.scoringPlay){add(a,'PTS1',pl.scoreValue||0);if(/assists/i.test(pl.text||''))add(b,'AST1',1)}
-    else if(/rebound/i.test(pl.type?.text||''))add(a,'REB1',1);
+    const [a,b]=pl.participants||[],n=pl.period.number;
+    if(pl.scoringPlay){add(a,'PTS'+n,pl.scoreValue||0);if(/assists/i.test(pl.text||''))add(b,'AST'+n,1)}
+    else if(/rebound/i.test(pl.type?.text||''))add(a,'REB'+n,1);
   }
   for(const team of sm.boxscore?.players||[])for(const st of team.statistics||[])for(const p of st.athletes||[])p.q1=m[p.athlete?.id]||q1Zero();
 }
@@ -1366,7 +1379,7 @@ function mapNbaPlayerRow(p){
     '3PA':st.threePointersAttempted??null,
     FGM:st.fieldGoalsMade??null,
     FGA:st.fieldGoalsAttempted??null,
-    PTS1:p.q1?.PTS1??null,REB1:p.q1?.REB1??null,AST1:p.q1?.AST1??null,
+    ...Object.fromEntries(Q_KEYS.map(k=>[k,p.q1?.[k]??null])),
     '2PM':st.twoPointersMade??(st.fieldGoalsMade!=null&&st.threePointersMade!=null?st.fieldGoalsMade-st.threePointersMade:null),
     '2PA':st.twoPointersAttempted??(st.fieldGoalsAttempted!=null&&st.threePointersAttempted!=null?st.fieldGoalsAttempted-st.threePointersAttempted:null),
     STL:st.steals??null,
@@ -1945,7 +1958,18 @@ document.addEventListener('click',e=>{
 });
 if(window.matchMedia){try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{try{if(!localStorage.getItem(THEME_KEY))applyTheme(currentTheme())}catch(e){}})}catch(e){}}
 let gsecN=0;$('gsec').onclick=()=>{if(++gsecN===5)document.querySelectorAll('#vb button[hidden]').forEach(b=>b.hidden=false)};
-applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaPhotos();renderFavDrawer();updateInjuries();setInterval(updateInjuries,120000);setInterval(update,5000);
+applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaPhotos();renderFavDrawer();updateInjuries();setInterval(updateInjuries,120000);setInterval(ritmo(update),5000);
+/* Economia: 5 s com jogo em andamento ou perto de começar; 1 min fora disso */
+function jogoPerto(){
+  return Object.values(now).some(x=>x&&x.live)||lastEspnEvents.some(g=>{
+    const st=g.status?.type?.state;
+    return st==='in'||(st==='pre'&&new Date(g.date).getTime()-Date.now()<600000);
+  });
+}
+function ritmo(fn){
+  let ultima=Date.now();
+  return ()=>{if(jogoPerto()||Date.now()-ultima>=59000){ultima=Date.now();fn()}};
+}
 </script>
 
 <script>
@@ -2134,7 +2158,7 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
     return {n:used,avg};
   }
   window.RadarData={playerGames,finishedGames,teamBox,espnGames};
-  refreshHistory();setInterval(refreshHistory,5000);
+  refreshHistory();setInterval(ritmo(refreshHistory),5000);
 })();
 </script>
 
@@ -2459,8 +2483,7 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
   window.openGame=(id,away,home)=>open(gameView(id,away,home));
   buildSection();
 })();
-</script>
-<script>
+
 /* Pesquisa de jogador: gráfico dos últimos jogos */
 (function(){
   let seq=0;
@@ -2525,7 +2548,7 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
       const rows=await window.RadarData.playerGames(norm(h.label),extractAb(h.label));
       if(my!==seq)return;
       const last=rows.map(x=>({v:value(x.row,stat),opp:x.opp,date:x.date})).filter(x=>x.v!=null).slice(-15);
-      if(!last.length){say('Nenhum jogo recente encontrado para '+h.label+'.');return}
+      if(!last.length){say(stat.includes('quarto')&&rows.length?'Lance a lance indisponível: não deu para calcular essa estatística por quarto.':'Nenhum jogo recente encontrado para '+h.label+'.');return}
       const max=Math.max(g,...last.map(x=>x.v)),hpx=q=>46+Math.max(0,q)/max*104,c=el('div','chart');
       c.setAttribute('role','img');c.setAttribute('aria-label','Últimos jogos: '+last.map(x=>fmt(x.v)).join(', '));
       last.forEach(x=>{
@@ -2547,14 +2570,7 @@ applyCols();applyOrder();render();update();loadRoster();updateRosters();loadNbaP
     data.unshift({p:h.label,s:stat,g:DD_STATS[stat]?1:Number($('sg').value),d:'over',v:[]});save();update();$('sadd').textContent='Card adicionado';setTimeout(()=>$('sadd').textContent='Adicionar aos cards',2000);
   };
 })();
-</script>
-<style>
-.recolhido{display:none!important}
-h2.dobra{cursor:pointer;user-select:none}
-h2.dobra::before{content:'▾';display:inline-block;width:1em;font-size:.8em}
-h2.dobra.fechada::before{content:'▸'}
-</style>
-<script>
+
 /* Todas as seções podem ser recolhidas clicando no título */
 (function(){
   const titulo=(antes,texto,id)=>{if(!antes)return;const h=el('h2','',texto);h.id=id;antes.before(h)};
@@ -2572,13 +2588,7 @@ h2.dobra.fechada::before{content:'▸'}
     aplica(!!salvo[chave]);
   });
 })();
-</script>
-<style>
-#neve{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999}
-#neve span{position:absolute;top:-5vh;color:#fff;text-shadow:0 0 3px #5b87b8;animation:cair linear infinite}
-@keyframes cair{to{transform:translate(var(--dx),112vh) rotate(360deg)}}
-</style>
-<script>
+
 /* Neve de Natal: só em 24/12 e 25/12 (data do aparelho) */
 (function(){
   let semNeve=false;
@@ -2619,13 +2629,7 @@ h2.dobra.fechada::before{content:'▸'}
   }
   neve();setInterval(neve,60000);
 })();
-</script>
-<style>
-.avatar-wrap{touch-action:manipulation;user-select:none}
-.segredo{position:fixed;inset:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:min(36vw,190px);pointer-events:none;z-index:10000;animation:segredo 2s ease forwards}
-@keyframes segredo{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.15)}30%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-</style>
-<script>
+
 /* Segredos: 3 cliques seguidos na foto */
 (function(){
   const SEGREDOS={'lebron james':'👑','stephen curry':'👨‍🍳','isaiah jackson':'🧸','jrue holiday':'🎄','austin reaves':'🔺️🧀','jayson tatum':'🍀','matas buzelis':'🇱🇹','josh giddey':'🇦🇺','gui santos':'🇧🇷🐐','luka doncic':'🍩🐧','kyrie irving':'🍁🐸'};
@@ -2656,13 +2660,6 @@ h2.dobra.fechada::before{content:'▸'}
   },true);
 })();
 </script>
-<style>
-#levar{margin:0;padding-left:10px;padding-right:10px;white-space:nowrap}
-#levdlg{max-width:min(340px,92vw);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:16px}
-#levqr{background:#fff;padding:12px;width:max-content;margin:8px auto}
-#levqr:empty{display:none}
-#levdlg input{width:100%;box-sizing:border-box;margin:4px 0 8px}
-</style>
 <dialog id="levdlg" aria-label="Levar metas para outro aparelho">
   <p><b>Enviar:</b> aponte a câmera do celular para o QR code ou copie o link.</p>
   <div id="levqr"></div>
@@ -2717,21 +2714,15 @@ h2.dobra.fechada::before{content:'▸'}
   function doEndereco(){if(importa(location.hash))history.replaceState(null,'',location.pathname+location.search)}
   window.addEventListener('hashchange',doEndereco);doEndereco();
 })();
-</script>
-<style>
-#novidades{width:min(420px,92vw);box-sizing:border-box;padding:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}
-#novidades::backdrop{background:rgba(0,0,0,.65)}
-#novidades h3{margin:0;font-size:1.2rem}
-#novidades ul{margin:10px 0 14px;padding-left:20px;max-height:55vh;overflow-y:auto}
-#novidades li{margin:5px 0}
-#novidades button{width:100%}
-</style>
-<script>
+
 /* NOVIDADES DO SITE
    Toda função nova deve ganhar uma linha NO TOPO desta lista: ['data','o que mudou'].
    Não citar os segredos do site. */
 (function(){
   const NOVIDADES=[
+    ['29/12','Estatísticas por quarto: agora só o 1º quarto pode ser escolhido.'],
+    ['29/12','Menos consumo de internet e bateria fora dos jogos, e nome e ícone próprios na Tela de Início.'],
+    ['29/12','As novidades agora aparecem só quando há algo novo, e o site avisa quando o lance a lance está indisponível.'],
     ['28/12','Botão para remover todas as metas de uma vez.'],
     ['26/12','Card de novidades.'],
     ['26/12','Fotos corrigidas no menu de Favoritos.'],
@@ -2751,7 +2742,11 @@ h2.dobra.fechada::before{content:'▸'}
   const ok=el('button','main','Entendi');ok.type='button';ok.onclick=()=>card.close();
   card.append(el('h3','','📢 Novidades do site'),lista,ok);
   document.body.append(card);
-  card.showModal();
+  /* só abre quando a lista mudou desde a última vez que a pessoa fechou */
+  const versao=NOVIDADES.length+'|'+NOVIDADES[0].join(' ');
+  let vista='';try{vista=localStorage.getItem('radarnba.novidades')||''}catch(e){}
+  card.addEventListener('close',()=>{try{localStorage.setItem('radarnba.novidades',versao)}catch(e){}});
+  if(vista!==versao)card.showModal();
 })();
 </script>
 </body>
