@@ -2197,7 +2197,7 @@ function ritmo(fn){
     return {n:used,avg};
   }
   window.RadarData={playerGames,finishedGames,teamBox,espnGames};
-  refreshHistory();setInterval(ritmo(refreshHistory),5000);
+  refreshHistory();setInterval(refreshHistory,5000);
 })();
 </script>
 
@@ -2751,6 +2751,7 @@ function ritmo(fn){
    Não citar os segredos do site. */
 (function(){
   const NOVIDADES=[
+    ['29/12','Correção: o gráfico de um card novo volta a aparecer em poucos segundos.'],
     ['29/12','Nova logo do site.'],
     ['29/12','Os cards mostram a taxa de acerto nos últimos 10 jogos e o próximo jogo do jogador.'],
     ['29/12','Estatísticas por quarto: agora só o 1º quarto pode ser escolhido.'],
